@@ -452,11 +452,15 @@ namespace Utils {
 			for (const UsefulList& list : threadedManager->listIDInfoList) {
 				for (const intmax_t levelID : list.levelIDs) {
 					if (threadedManager->levelIDInfoMap.contains(levelID)) continue;
-					if (std::ranges::find(infrequent.begin(), infrequent.end(), levelID) != infrequent.end()) continue;
+					if (std::ranges::find(infrequent.begin(), infrequent.end(), levelID) != infrequent.end()) {
+						threadedManager->levelIDListForLevelIDsThatAppearTwoOrThreeTimes.push_back(levelID);
+						continue;
+					}
 					infrequent.push_back(levelID);
 				}
 			}
 			log::info("infrequent: {}", infrequent.size());
+			log::info("two or three: {}", threadedManager->levelIDListForLevelIDsThatAppearTwoOrThreeTimes.size());
 			threadedManager->busyCalculatingTheLevelIDListForLevelIDsThatAppearThreeOrFewerTimes = false;
 		}).detach();
 	}

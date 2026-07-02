@@ -224,6 +224,7 @@ public:
 	std::vector<intmax_t> completedLevelIDs = {};
 
 	std::vector<intmax_t> levelIDListForLevelIDsThatAppearThreeOrFewerTimes = {};
+	std::vector<intmax_t> levelIDListForLevelIDsThatAppearTwoOrThreeTimes = {};
 	std::unordered_map<intmax_t, UsefulLevel> levelIDInfoMap = {};
 	std::vector<WeAllFuckingHateMapPacks> mapPackInfoList = {};
 	std::vector<UsefulList> listIDInfoList = {};
