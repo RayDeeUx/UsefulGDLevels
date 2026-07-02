@@ -126,7 +126,7 @@ namespace Utils {
 	}
 
 	void fetchFromTheColon() {
-		if (Manager::get()->notBisexualAtAll || Manager::get()->busyCalculatingTheLevelIDListForLevelIDsThatAppearThreeOrFewerTimes) return;
+		if (Manager::get()->notBisexualAtAll || Manager::get()->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
 		geode::utils::web::WebRequest request = geode::utils::web::WebRequest();
 		Manager::get()->listener.spawn(
 			request.get("https://gdcolon.com/usefulgdlevels/levels.json"),
@@ -221,7 +221,7 @@ namespace Utils {
 		manager->mapPackCutoffIndex = 0;
 		manager->yeahDontEvenBother = false;
 		if (!manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.empty()) manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.clear();
-		if (!manager->levelIDListForLevelIDsThatAppearThreeOrFewerTimes.empty()) manager->levelIDListForLevelIDsThatAppearThreeOrFewerTimes.clear();
+		if (!manager->levelIDsThatAppearThreeOrFewerTimes.empty()) manager->levelIDsThatAppearThreeOrFewerTimes.clear();
 		if (!manager->completedLevelIDs.empty()) manager->completedLevelIDs.clear();
 		if (!manager->completedListIDs.empty()) manager->completedListIDs.clear();
 		if (!manager->levelIDInfoMap.empty()) manager->levelIDInfoMap.clear();
@@ -445,23 +445,23 @@ namespace Utils {
 		log::info("manager->levelIDsToLists: {}", manager->levelIDInfoMap.size());
 		log::info("manager->listsToLevelIDs: {}", manager->listIDInfoList.size());
 
-		manager->busyCalculatingTheLevelIDListForLevelIDsThatAppearThreeOrFewerTimes = true;
+		manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes = true;
 		std::thread([]() {
 			Manager* threadedManager = Manager::get();
-			std::vector<intmax_t>& infrequent = threadedManager->levelIDListForLevelIDsThatAppearThreeOrFewerTimes;
+			std::vector<intmax_t>& infrequent = threadedManager->levelIDsThatAppearThreeOrFewerTimes;
 			for (const UsefulList& list : threadedManager->listIDInfoList) {
 				for (const intmax_t levelID : list.levelIDs) {
 					if (threadedManager->levelIDInfoMap.contains(levelID)) continue;
 					if (std::ranges::find(infrequent.begin(), infrequent.end(), levelID) != infrequent.end()) {
-						threadedManager->levelIDListForLevelIDsThatAppearTwoOrThreeTimes.push_back(levelID);
+						threadedManager->levelIDsThatAppearTwoOrThreeTimes.push_back(levelID);
 						continue;
 					}
 					infrequent.push_back(levelID);
 				}
 			}
 			log::info("infrequent: {}", infrequent.size());
-			log::info("two or three: {}", threadedManager->levelIDListForLevelIDsThatAppearTwoOrThreeTimes.size());
-			threadedManager->busyCalculatingTheLevelIDListForLevelIDsThatAppearThreeOrFewerTimes = false;
+			log::info("two or three: {}", threadedManager->levelIDsThatAppearTwoOrThreeTimes.size());
+			threadedManager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes = false;
 		}).detach();
 	}
 

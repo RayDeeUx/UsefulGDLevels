@@ -205,7 +205,7 @@ public:
 	bool track = false;
 	bool preventRecursion = false;
 
-	bool busyCalculatingTheLevelIDListForLevelIDsThatAppearThreeOrFewerTimes = false;
+	bool busyCalculatingLevelIDsThatAppearThreeOrFewerTimes = false;
 
 	bool enabled = false;
 	bool openAsLevelLists = false;
@@ -223,8 +223,8 @@ public:
 	std::vector<intmax_t> completedListIDs = {};
 	std::vector<intmax_t> completedLevelIDs = {};
 
-	std::vector<intmax_t> levelIDListForLevelIDsThatAppearThreeOrFewerTimes = {};
-	std::vector<intmax_t> levelIDListForLevelIDsThatAppearTwoOrThreeTimes = {};
+	std::vector<intmax_t> levelIDsThatAppearThreeOrFewerTimes = {};
+	std::vector<intmax_t> levelIDsThatAppearTwoOrThreeTimes = {};
 	std::unordered_map<intmax_t, UsefulLevel> levelIDInfoMap = {};
 	std::vector<WeAllFuckingHateMapPacks> mapPackInfoList = {};
 	std::vector<UsefulList> listIDInfoList = {};
