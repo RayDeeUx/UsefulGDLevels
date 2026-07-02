@@ -456,7 +456,7 @@ namespace Utils {
 					infrequent.push_back(levelID);
 				}
 			}
-			log::info("threadedManager->levelIDListForLevelIDsThatAppearThreeOrFewerTimes.size(): {}", threadedManager->levelIDListForLevelIDsThatAppearThreeOrFewerTimes.size());
+			log::info("infrequent: {}", infrequent.size());
 			threadedManager->busyCalculatingTheLevelIDListForLevelIDsThatAppearThreeOrFewerTimes = false;
 		}).detach();
 	}
