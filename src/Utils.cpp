@@ -222,6 +222,8 @@ namespace Utils {
 		manager->yeahDontEvenBother = false;
 		if (!manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.empty()) manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.clear();
 		if (!manager->levelIDsThatAppearThreeOrFewerTimes.empty()) manager->levelIDsThatAppearThreeOrFewerTimes.clear();
+		if (!manager->levelIDsThatAppearTwoOrThreeTimes.empty()) manager->levelIDsThatAppearTwoOrThreeTimes.clear();
+		if (!manager->levelIDsThatAppearThreeTimes.empty()) manager->levelIDsThatAppearThreeTimes.clear();
 		if (!manager->completedLevelIDs.empty()) manager->completedLevelIDs.clear();
 		if (!manager->completedListIDs.empty()) manager->completedListIDs.clear();
 		if (!manager->levelIDInfoMap.empty()) manager->levelIDInfoMap.clear();
@@ -448,19 +450,26 @@ namespace Utils {
 		manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes = true;
 		std::thread([]() {
 			Manager* threadedManager = Manager::get();
+			const std::vector<intmax_t>& completed = threadedManager->completedLevelIDs;
 			std::vector<intmax_t>& infrequent = threadedManager->levelIDsThatAppearThreeOrFewerTimes;
+			std::vector<intmax_t>& notTooInfrequent = threadedManager->levelIDsThatAppearTwoOrThreeTimes;
 			for (const UsefulList& list : threadedManager->listIDInfoList) {
 				for (const intmax_t levelID : list.levelIDs) {
 					if (threadedManager->levelIDInfoMap.contains(levelID)) continue;
 					if (std::ranges::find(infrequent.begin(), infrequent.end(), levelID) != infrequent.end()) {
-						threadedManager->levelIDsThatAppearTwoOrThreeTimes.push_back(levelID);
+						if (std::ranges::find(notTooInfrequent.begin(), notTooInfrequent.end(), levelID) != notTooInfrequent.end()) {
+							threadedManager->levelIDsThatAppearThreeTimes.push_back(levelID);
+							continue;
+						}
+						notTooInfrequent.push_back(levelID);
 						continue;
 					}
 					infrequent.push_back(levelID);
 				}
 			}
 			log::info("infrequent: {}", infrequent.size());
-			log::info("two or three: {}", threadedManager->levelIDsThatAppearTwoOrThreeTimes.size());
+			log::info("two or three: {}", notTooInfrequent.size());
+			log::info("three: {}", threadedManager->levelIDsThatAppearThreeTimes.size());
 			threadedManager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes = false;
 		}).detach();
 	}
