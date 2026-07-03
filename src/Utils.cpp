@@ -450,7 +450,6 @@ namespace Utils {
 		manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes = true;
 		std::thread([]() {
 			Manager* threadedManager = Manager::get();
-			const std::vector<intmax_t>& completed = threadedManager->completedLevelIDs;
 			std::vector<intmax_t>& infrequent = threadedManager->levelIDsThatAppearThreeOrFewerTimes;
 			std::vector<intmax_t>& notTooInfrequent = threadedManager->levelIDsThatAppearTwoOrThreeTimes;
 			for (const UsefulList& list : threadedManager->listIDInfoList) {
