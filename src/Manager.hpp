@@ -102,6 +102,11 @@ struct UsefulLevel {
 	intmax_t mapPackArrayIndex = -1;
 };
 
+struct NotSoUsefulLevel {
+	size_t numberOfLists;
+	std::vector<intmax_t> levelListIDs;
+};
+
 struct UsefulList {
 	intmax_t listID;
 	std::string name;
@@ -223,9 +228,10 @@ public:
 	std::vector<intmax_t> completedListIDs = {};
 	std::vector<intmax_t> completedLevelIDs = {};
 
-	std::vector<intmax_t> levelIDsThatAppearThreeOrFewerTimes = {};
-	std::vector<intmax_t> levelIDsThatAppearTwoOrThreeTimes = {};
-	std::vector<intmax_t> levelIDsThatAppearThreeTimes = {};
+	std::vector<intmax_t> levelIDsThatAppearOnce = {};
+	std::vector<intmax_t> levelIDsThatAppearTwice = {};
+	std::vector<intmax_t> levelIDsThatAppearThrice = {};
+	std::unordered_map<intmax_t, NotSoUsefulLevel> infrequentLevelsMap {};
 	std::unordered_map<intmax_t, UsefulLevel> levelIDInfoMap = {};
 	std::vector<WeAllFuckingHateMapPacks> mapPackInfoList = {};
 	std::vector<UsefulList> listIDInfoList = {};

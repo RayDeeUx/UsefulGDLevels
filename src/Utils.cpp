@@ -221,9 +221,9 @@ namespace Utils {
 		manager->mapPackCutoffIndex = 0;
 		manager->yeahDontEvenBother = false;
 		if (!manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.empty()) manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.clear();
-		if (!manager->levelIDsThatAppearThreeOrFewerTimes.empty()) manager->levelIDsThatAppearThreeOrFewerTimes.clear();
-		if (!manager->levelIDsThatAppearTwoOrThreeTimes.empty()) manager->levelIDsThatAppearTwoOrThreeTimes.clear();
-		if (!manager->levelIDsThatAppearThreeTimes.empty()) manager->levelIDsThatAppearThreeTimes.clear();
+		if (!manager->levelIDsThatAppearOnce.empty()) manager->levelIDsThatAppearOnce.clear();
+		if (!manager->levelIDsThatAppearTwice.empty()) manager->levelIDsThatAppearTwice.clear();
+		if (!manager->levelIDsThatAppearThrice.empty()) manager->levelIDsThatAppearThrice.clear();
 		if (!manager->completedLevelIDs.empty()) manager->completedLevelIDs.clear();
 		if (!manager->completedListIDs.empty()) manager->completedListIDs.clear();
 		if (!manager->levelIDInfoMap.empty()) manager->levelIDInfoMap.clear();
@@ -450,25 +450,32 @@ namespace Utils {
 		manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes = true;
 		std::thread([]() {
 			Manager* threadedManager = Manager::get();
-			std::vector<intmax_t>& infrequent = threadedManager->levelIDsThatAppearThreeOrFewerTimes;
-			std::vector<intmax_t>& notTooInfrequent = threadedManager->levelIDsThatAppearTwoOrThreeTimes;
+			std::unordered_map<intmax_t, NotSoUsefulLevel>& infrequent = threadedManager->infrequentLevelsMap;
+			std::vector<intmax_t>& once = threadedManager->levelIDsThatAppearOnce;
+			std::vector<intmax_t>& twice = threadedManager->levelIDsThatAppearTwice;
+			std::vector<intmax_t>& thrice = threadedManager->levelIDsThatAppearThrice;
 			for (const UsefulList& list : threadedManager->listIDInfoList) {
 				for (const intmax_t levelID : list.levelIDs) {
 					if (threadedManager->levelIDInfoMap.contains(levelID)) continue;
-					if (std::ranges::find(infrequent.begin(), infrequent.end(), levelID) != infrequent.end()) {
-						if (std::ranges::find(notTooInfrequent.begin(), notTooInfrequent.end(), levelID) != notTooInfrequent.end()) {
-							threadedManager->levelIDsThatAppearThreeTimes.push_back(levelID);
-							continue;
-						}
-						notTooInfrequent.push_back(levelID);
+					if (!infrequent.contains(levelID)) {
+						infrequent[levelID] = NotSoUsefulLevel{
+							.numberOfLists = 1,
+							.levelListIDs = std::vector<intmax_t>{ list.listID }
+						};
 						continue;
 					}
-					infrequent.push_back(levelID);
+					infrequent[levelID].numberOfLists++;
+					infrequent[levelID].levelListIDs.push_back(list.listID);
 				}
 			}
-			log::info("infrequent: {}", infrequent.size());
-			log::info("two or three: {}", notTooInfrequent.size());
-			log::info("three: {}", threadedManager->levelIDsThatAppearThreeTimes.size());
+			for (const auto& [id, count] : infrequent) {
+				if (count.numberOfLists == 1) once.push_back(id);
+				else if (count.numberOfLists == 2) twice.push_back(id);
+				else if (count.numberOfLists == 3) thrice.push_back(id);
+			}
+			log::info("once: {}", once.size());
+			log::info("twice: {}", twice.size());
+			log::info("thrice: {}", thrice.size());
 			threadedManager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes = false;
 		}).detach();
 	}
