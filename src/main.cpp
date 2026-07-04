@@ -216,7 +216,7 @@ class $modify(MyGJLevelList, GJLevelList) {
 	static GJLevelList* create(cocos2d::CCDictionary* dict) {
 		GJLevelList* ret = GJLevelList::create(dict);
 		if (Manager::get()->notBisexualAtAll) return ret;
-		if (ret->m_listType == GJLevelType::Editor || ret->m_listType == GJLevelType::Main || ret->m_listID < 1) return ret;
+		if (ret->m_listType == GJLevelType::Editor || ret->m_listType == GJLevelType::Main || ret->m_listID < 1 || ret->m_diamonds < 1) return ret;
 		/*
 		for (auto obj : CCArrayExt(dict->allKeys())) {
 			if (CCString* key = typeinfo_cast<CCString*>(obj)) {
