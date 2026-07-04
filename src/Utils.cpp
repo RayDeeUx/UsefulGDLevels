@@ -970,6 +970,7 @@ namespace Utils {
 		if (lbl->m_refreshBtn) {
 			lbl->m_refreshBtn->setVisible(false);
 			lbl->m_refreshBtn->setEnabled(false);
+			lbl->m_refreshBtn->setScale(0.f);
 		}
 
 		CCNode* starButton = lbl->getChildByIDRecursive("cvolton.betterinfo/star-button");
