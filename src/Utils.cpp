@@ -973,10 +973,11 @@ namespace Utils {
 		}
 
 		CCNode* starButton = lbl->getChildByIDRecursive("cvolton.betterinfo/star-button");
+		if (!starButton) return;
+
 		CCNode* starButtonParent = starButton->getParent();
-		if (starButton && starButtonParent) {
-			starButton->removeMeAndCleanup();
-			starButtonParent->updateLayout();
-		}
+		if (starButtonParent) return;
+		starButton->removeMeAndCleanup();
+		starButtonParent->updateLayout();
 	}
 }
