@@ -233,6 +233,9 @@ namespace Utils {
 
 		manager->date = date.unwrapOr(-1);
 
+		GameLevelManager* glm = GameLevelManager::get();
+		GameStatsManager* gsm = GameStatsManager::get();
+
 		for (const matjson::Value& levelEntry : unwrappedLevels) {
 			if (!levelEntry.contains("id") || !levelEntry.contains("difficultyIndex") || !levelEntry.contains("length") || !levelEntry.contains("stars") || !levelEntry.contains("lists")) continue;
 
@@ -304,6 +307,10 @@ namespace Utils {
 
 		std::sort(manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.begin(), manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
 
+		for (GJGameLevel* level : CCArrayExt<GJGameLevel*>(glm->getCompletedLevels(false))) {
+			if (level) manager->completedLevelIDs.push_back(level->m_levelID.value());
+		}
+
 		for (const matjson::Value& listEntry : unwrappedLists) {
 			if (listEntry.contains("mapPack") || !listEntry.contains("id") || !listEntry.contains("name") || !listEntry.contains("author") || !listEntry.contains("levels") || !listEntry.contains("difficulty") || !listEntry.contains("diamonds") || !listEntry.contains("levelsRequired")) continue;
 
@@ -335,7 +342,7 @@ namespace Utils {
 			if (listID < 1) continue;
 			log::info("parsed listID: {}", listID);
 
-			if (GameLevelManager::get()->getSavedLevelList(static_cast<int>(listID)) && GameStatsManager::get()->hasClaimedListReward(GameLevelManager::get()->getSavedLevelList(static_cast<int>(listID)))) manager->completedListIDs.push_back(listID);
+			if (glm->getSavedLevelList(static_cast<int>(listID)) && gsm->hasClaimedListReward(glm->getSavedLevelList(static_cast<int>(listID)))) manager->completedListIDs.push_back(listID);
 
 			auto levels = attemptedLevelArray.unwrap();
 			if (levels.empty()) continue;
@@ -406,6 +413,8 @@ namespace Utils {
 			if (levels.empty()) continue;
 
 			std::vector<int> levelIDs {};
+			std::vector<int>& mapPackCompleted = manager->completedMapPackLvls;
+			const std::vector<intmax_t>& completed = manager->completedLevelIDs;
 
 			for (const matjson::Value& levelIDEntry : levels) {
 				const auto attemptedString = levelIDEntry.asString();
@@ -418,6 +427,8 @@ namespace Utils {
 				if (n < 1) continue;
 
 				levelIDs.push_back(n);
+
+				if (std::ranges::find(completed.begin(), completed.end(), n) != completed.end()) mapPackCompleted.push_back(n);
 			}
 
 			const size_t numberOfLevels = levelIDs.size();
@@ -436,12 +447,6 @@ namespace Utils {
 					.levelIDs = std::move(levelIDs)
 				}
 			);
-		}
-
-		GameLevelManager* glm = GameLevelManager::get();
-		GameStatsManager* gsm = GameStatsManager::get();
-		for (GJGameLevel* level : CCArrayExt<GJGameLevel*>(glm->getCompletedLevels(false))) {
-			if (level) manager->completedLevelIDs.push_back(level->m_levelID.value());
 		}
 
 		// based on inline redefinitions from geode bindings
@@ -721,6 +726,7 @@ namespace Utils {
 		if (manager->sortListIDsByNumberOfListsTheyAppearIn) {
 			std::sort(seenInTheseLists.begin(), seenInTheseLists.end(), [](geode::Ref<GJLevelList>& a, geode::Ref<GJLevelList>& b) {
 				const int uIntMax = std::numeric_limits<int>::max();
+				GameStatsManager* gsm = GameStatsManager::get();
 
 				GJLevelList* lvlLstA = a.data();
 				GJLevelList* lvlLstB = b.data();
@@ -729,12 +735,12 @@ namespace Utils {
 				const int totalLevelsA = lvlLstA->totalLevels();
 				const int totalLevelsB = lvlLstB->totalLevels();
 
-				const bool claimedA = lvlLstA ? GameStatsManager::get()->hasClaimedListReward(lvlLstA) : false;
-				const bool claimedB = lvlLstB ? GameStatsManager::get()->hasClaimedListReward(lvlLstB) : false;
+				const bool claimedA = lvlLstA ? gsm->hasClaimedListReward(lvlLstA) : false;
+				const bool claimedB = lvlLstB ? gsm->hasClaimedListReward(lvlLstB) : false;
 				const int levelsLeftToClaimA = lvlLstA && !claimedA ? std::clamp<int>(lvlLstA->m_levelsToClaim - completedA, 0, lvlLstA->m_levelsToClaim) : uIntMax;
 				const int levelsLeftToClaimB = lvlLstB && !claimedB ? std::clamp<int>(lvlLstB->m_levelsToClaim - completedB, 0, lvlLstB->m_levelsToClaim) : uIntMax;
-				const bool completedButNotClaimedA = levelsLeftToClaimA == 0 && (lvlLstA ? !GameStatsManager::get()->hasClaimedListReward(lvlLstA) : false);
-				const bool completedButNotClaimedB = levelsLeftToClaimB == 0 && (lvlLstB ? !GameStatsManager::get()->hasClaimedListReward(lvlLstB) : false);
+				const bool completedButNotClaimedA = levelsLeftToClaimA == 0 && (lvlLstA ? !gsm->hasClaimedListReward(lvlLstA) : false);
+				const bool completedButNotClaimedB = levelsLeftToClaimB == 0 && (lvlLstB ? !gsm->hasClaimedListReward(lvlLstB) : false);
 				const int levelsLeftBeforeFullA = lvlLstA && claimedA ? std::clamp<int>(totalLevelsA - completedA, 0, totalLevelsA) : uIntMax;
 				const int levelsLeftBeforeFullB = lvlLstB && claimedB ? std::clamp<int>(totalLevelsB - completedB, 0, totalLevelsB) : uIntMax;
 
