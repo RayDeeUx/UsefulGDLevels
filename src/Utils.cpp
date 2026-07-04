@@ -976,7 +976,8 @@ namespace Utils {
 		if (!starButton) return;
 
 		CCNode* starButtonParent = starButton->getParent();
-		if (starButtonParent) return;
+		if (!starButtonParent) return;
+
 		starButton->removeMeAndCleanup();
 		starButtonParent->updateLayout();
 	}
