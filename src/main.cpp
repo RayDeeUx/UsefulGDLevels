@@ -461,13 +461,12 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 		}
 		// NOPE. NEVER HAPPENING. THIS REQUIRES LOADING ~7K LEVEL CELLS AND I'M NOT RISKING THAT SHIT. FUCK THAT.
 		// would anyone even have enough RAM to scroll through that many levels anyway?
-		/*
-		if ((i < MAX_LEVELS || manager->forciblyShowEverything) && !manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes && !infrequentLevelsMap.empty()) {
+		// maybe it'll be more manageable if i lock this behind "!manager->forciblyShowEverything" (disabled forciblyShowEverything setting)
+		if (!manager->forciblyShowEverything && i < MAX_LEVELS && !manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes && !infrequentLevelsMap.empty()) {
 			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearThrice);
 			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearTwice);
 			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearOnce);
 		}
-		*/
 		const std::string& levelIDsJoined = fmt::format("{}", fmt::join(levelIDs.begin(), levelIDs.end(), ","));
 
 		CCScene* scene = CCScene::create();
