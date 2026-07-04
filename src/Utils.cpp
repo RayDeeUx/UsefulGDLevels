@@ -750,7 +750,7 @@ namespace Utils {
 				static_cast<std::string>(level->m_levelName),
 				fmt::format(
 					"This level exists in <cl>{}</c> lists:\n{}\n"
-					"<cg>***You've already claimed all the***</c> <cl>***{}***</c> ![diamonds](frame:GJ_diamondsIcon_001.png?scale=0.5) <cg>***from these lists! Nice job!***</c>{}{}",
+					"<cg>***You've already claimed all***</c> <cl>***{}***</c> ![diamonds](frame:GJ_diamondsIcon_001.png?scale=0.5) <cg>***from these lists! Nice job!***</c>{}{}",
 					numLists, listOfLevels, numDiamonds,
 					gauntletInfo, mapPackInfo
 				), "Nice!"
