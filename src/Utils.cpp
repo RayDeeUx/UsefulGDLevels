@@ -633,28 +633,29 @@ namespace Utils {
 			const bool completedGauntletVersion = std::ranges::find(manager->completedGauntletLvls.begin(), manager->completedGauntletLvls.end(), levelIDBeingInvestigated) != manager->completedGauntletLvls.end();
 			if (didntComplete && !completedGauntletVersion) {
 				gauntletInfo += fmt::format(
-					"\n\n*<co>(You should probably complete both the non-gauntlet version of this level and the</c> <cl>{} Gauntlet</c> <co>version of this level as well, as that's treated as separate progress.)</c>*",
+					"\n\n*<co>(You should probably complete both</c> <cl>the non-gauntlet version</c> <co>of this level and the</c> <cl>{} Gauntlet version</c> <co>of this level as well, as that's treated as separate progress.)</c>*",
 					structuredBindingsCanFuckRightTheFuckOff.gauntletName
 				);
 			} else if (!didntComplete && completedGauntletVersion) {
-				if (level->m_gauntletLevel || level->m_gauntletLevel2) gauntletInfo += "\n\n*<cg>(You seem to have completed the non-gauntlet version of this level too! Nice.)</c>*";
+				if (level->m_gauntletLevel || level->m_gauntletLevel2) gauntletInfo += "\n\n*<cg>(You seem to have completed</c> <cl>the non-gauntlet version</c> <cg>of this level too! Nice.)</c>*";
 				else gauntletInfo += fmt::format(
-					"\n\n*<cg>(You seem to have completed the</c> <cl>{} Gauntlet</c> <cg>version of this level too! Nice.)</c>*",
+					"\n\n*<cg>(You seem to have completed the</c> <cl>{} Gauntlet version</c> <cg>of this level too! Nice.)</c>*",
 					structuredBindingsCanFuckRightTheFuckOff.gauntletName
 				);
 			} else if (!completedGauntletVersion) {
 				gauntletInfo += fmt::format(
-					"\n\n*<co>(You should probably complete the</c> <cl>{} Gauntlet</c> <co>version of this level as well, as that's treated as separate progress.)</c>*",
+					"\n\n*<co>(You should probably complete the</c> <cl>{} Gauntlet version</c> <co>of this level as well, as that's treated as separate progress.)</c>*",
 					structuredBindingsCanFuckRightTheFuckOff.gauntletName
 				);
 			} else if (didntComplete) {
-				gauntletInfo += "\n\n*<co>(You should probably complete the non-gauntlet version of this level as well, as that's treated as separate progress.)</c>*";
+				gauntletInfo += "\n\n*<co>(You should probably complete the</c> <cl>non-gauntlet version</c> <co>of this level as well, as that's treated as separate progress.)</c>*";
 			}
 		}
 
 		std::string mapPackInfo = "";
 		const int actualIndex = structuredBindingsCanFuckRightTheFuckOff.mapPackArrayIndex - manager->mapPackCutoffIndex;
-		if (!structuredBindingsCanFuckRightTheFuckOff.mapPackName.empty() && structuredBindingsCanFuckRightTheFuckOff.mapPackIndex > 0 && actualIndex > 0 && manager->mapPackInfoList.size() > actualIndex) {
+		if (levelIDBeingInvestigated == 4454123) log::error("sonar fucking sucks: {}", actualIndex);
+		if (!structuredBindingsCanFuckRightTheFuckOff.mapPackName.empty() && structuredBindingsCanFuckRightTheFuckOff.mapPackIndex > 0 && actualIndex > -1 && manager->mapPackInfoList.size() > actualIndex) {
 			const WeAllFuckingHateMapPacks& mapPack = manager->mapPackInfoList.at(actualIndex);
 			mapPackInfo = fmt::format(
 				"\n\n<cl>{}</c> is also level #{} in the <c-{}>{}</c> map pack.\n\n"
@@ -675,18 +676,18 @@ namespace Utils {
 
 			if (i == 3) {
 				mapPackInfo += fmt::format(
-					"\n\n*<cg>(It seems you've completed the</c> <c-{}>{}</c><cg>. Nice!)</c>*",
+					"\n\n*<cg>(It seems you've completed</c> <c-{}>{}</c><cg>. Nice!)</c>*",
 					mapPack.difficultyIconColor, structuredBindingsCanFuckRightTheFuckOff.mapPackName
 				);
 			} else if (didntComplete) {
 				mapPackInfo += fmt::format(
-					"\n\n*<co>(You should probably beat {} more level{} (including this one) to complete the</c> <c-{}>{}</c><co>.)</c>*",
+					"\n\n*<co>(You should probably beat {} more level{} (including this one) to complete</c> <c-{}>{}</c><co>.)</c>*",
 					remaining, remaining != 1 ? "s" : "",
 					mapPack.difficultyIconColor, structuredBindingsCanFuckRightTheFuckOff.mapPackName
 				);
 			} else {
 				mapPackInfo += fmt::format(
-					"\n\n*<co>(You should probably beat {} more level{} to complete the</c> <c-{}>{}</c><co>.)</c>*",
+					"\n\n*<co>(You should probably beat {} more level{} to complete</c> <c-{}>{}</c><co>.)</c>*",
 					remaining, remaining != 1 ? "s" : "",
 					mapPack.difficultyIconColor, structuredBindingsCanFuckRightTheFuckOff.mapPackName
 				);
