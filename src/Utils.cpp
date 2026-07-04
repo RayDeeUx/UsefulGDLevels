@@ -654,7 +654,6 @@ namespace Utils {
 
 		std::string mapPackInfo = "";
 		const int actualIndex = structuredBindingsCanFuckRightTheFuckOff.mapPackArrayIndex - manager->mapPackCutoffIndex;
-		if (levelIDBeingInvestigated == 4454123) log::error("sonar fucking sucks: {}", actualIndex);
 		if (!structuredBindingsCanFuckRightTheFuckOff.mapPackName.empty() && structuredBindingsCanFuckRightTheFuckOff.mapPackIndex > 0 && actualIndex > -1 && manager->mapPackInfoList.size() > actualIndex) {
 			const WeAllFuckingHateMapPacks& mapPack = manager->mapPackInfoList.at(actualIndex);
 			mapPackInfo = fmt::format(
