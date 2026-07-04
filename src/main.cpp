@@ -220,16 +220,22 @@ class $modify(MyPlayLayer, PlayLayer) {
 		Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return;
 		if (m_isTestMode || m_isPracticeMode || !m_level || m_level->m_levelType == GJLevelType::Editor || m_level->m_levelType == GJLevelType::Main || m_level->m_normalPercent.value() < 100 || m_level->m_levelID.value() < 128) return;
-		auto& completed = manager->completedLevelIDs;
-		if (std::ranges::find(completed.begin(), completed.end(), m_level->m_levelID.value()) != completed.end()) return;
-		completed.push_back(m_level->m_levelID.value());
+		const int levelID = m_level->m_levelID.value();
+		std::vector<intmax_t>& completed = manager->completedLevelIDs;
+		if (std::ranges::find(completed.begin(), completed.end(), levelID) != completed.end()) return;
+		completed.push_back(levelID);
+		if (m_level->m_gauntletLevel || m_level->m_gauntletLevel2) {
+			std::vector<int>& gauntlets = manager->completedGauntletLvls;
+			if (std::ranges::find(gauntlets.begin(), gauntlets.end(), levelID) != gauntlets.end()) return;
+			gauntlets.push_back(levelID);
+		}
 	}
 };
 
 #include <Geode/modify/LevelBrowserLayer.hpp>
 class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 	void onInfo(CCObject* sender) {
-		Manager* manager = Manager::get();
+		const Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return LevelBrowserLayer::onInfo(sender);
 		if (!this->getUserFlag("useful-gd-lists-mode"_spr)) return LevelBrowserLayer::onInfo(sender);
 		if (!this->getUserObject("actual-hits"_spr) || !this->getUserObject("displayed-hits"_spr)) return LevelBrowserLayer::onInfo(sender);
@@ -268,18 +274,13 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 		if (manager->notBisexualAtAll || !manager->enabled || !sender || sender->getTag() != 20260628 || !this->m_level || manager->yeahDontEvenBother) return;
 		Utils::showUsefulLevelInfo(this->m_level);
 	}
-	bool init(GJGameLevel* level, bool challenge) {
-		if (!LevelInfoLayer::init(level, challenge)) return false;
-
-		Manager* manager = Manager::get();
-		if (manager->notBisexualAtAll || !manager->enabled || level->m_levelType == GJLevelType::Editor || level->m_levelType == GJLevelType::Main || manager->yeahDontEvenBother) return true;
-
+	void onUselessLists(CCObject* sender) {
+		const Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll || !manager->enabled || !sender || sender->getTag() != 20260627 || manager->yeahDontEvenBother) return;
+		Utils::showUselessLevelInfo(this->m_level);
+	}
+	void addButtonBasedOnNumberOfLists(const int numberOfLists) {
 		CCNode* leftSideMenu = this->getChildByID("left-side-menu");
-		if (!leftSideMenu) return true;
-
-		auto& levelIDInfoMap = manager->levelIDInfoMap;
-		if (!levelIDInfoMap.contains(level->m_levelID.value())) return true;
-		const int numberOfLists = levelIDInfoMap[level->m_levelID.value()].numberOfLists;
 
 		CCLabelBMFont* tempLabel = CCLabelBMFont::create(fmt::format("{}", numberOfLists).c_str(), "bigFont.fnt");
 		tempLabel->setScale(.5f);
@@ -295,6 +296,26 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 
 		leftSideMenu->addChild(btn);
 		leftSideMenu->updateLayout();
+	}
+	bool init(GJGameLevel* level, bool challenge) {
+		if (!LevelInfoLayer::init(level, challenge)) return false;
+
+		const Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll || !manager->enabled || level->m_levelType == GJLevelType::Editor || level->m_levelType == GJLevelType::Main || manager->yeahDontEvenBother) return true;
+
+		if (!this->getChildByID("left-side-menu")) return true;
+
+		const std::unordered_map<intmax_t, UsefulLevel>& levelIDInfoMap = manager->levelIDInfoMap;
+		const std::unordered_map<intmax_t, NotSoUsefulLevel>& infrequent = manager->infrequentLevelsMap;
+		const int levelID = level->m_levelID.value();
+		if (!levelIDInfoMap.contains(levelID)) {
+			if (infrequent.contains(levelID) && infrequent.at(levelID).numberOfLists > 1) {
+				MyLevelInfoLayer::addButtonBasedOnNumberOfLists(infrequent.at(levelID).numberOfLists);
+			}
+			return true;
+		}
+
+		MyLevelInfoLayer::addButtonBasedOnNumberOfLists(levelIDInfoMap.at(levelID).numberOfLists);
 
 		return true;
 	}
@@ -338,7 +359,9 @@ class $modify(MyLevelCell, LevelCell) {
 		const int levelID = level->m_levelID.value();
 
 		if (!levelIDInfoMap.contains(levelID)) {
-			if (infrequent.contains(levelID) && infrequent.at(levelID).numberOfLists > 1) MyLevelCell::addButtonBasedOnListFrequencyCount(infrequent.at(levelID).numberOfLists);
+			if (infrequent.contains(levelID) && infrequent.at(levelID).numberOfLists > 1) {
+				MyLevelCell::addButtonBasedOnListFrequencyCount(infrequent.at(levelID).numberOfLists);
+			}
 			return;
 		}
 
