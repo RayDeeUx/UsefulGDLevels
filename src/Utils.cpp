@@ -722,7 +722,7 @@ namespace Utils {
 			info = MDPopup::create(
 				static_cast<std::string>(level->m_levelName),
 				fmt::format(
-					"This level exists in <cl>{}</c> lists{}:\n{}{}\n{}{}{}",
+					"This level exists in <cl>{}</c> lists{}:\n{}{}\n\n{}{}{}",
 					numLists, disclaimer, listOfLevels, claimNow, completion,
 					gauntletInfo, mapPackInfo
 				), "Alright!", manager->preventRecursion ? nullptr : (manager->openAsLevelLists ? "Go To Lists" : "Show Levels"), [](const bool buttonTwo) {
