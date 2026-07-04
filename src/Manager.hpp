@@ -235,6 +235,8 @@ public:
 	std::unordered_map<intmax_t, UsefulLevel> levelIDInfoMap = {};
 	std::vector<WeAllFuckingHateMapPacks> mapPackInfoList = {};
 	std::vector<UsefulList> listIDInfoList = {};
+	std::vector<int> completedGauntletLvls = {};
+	std::vector<int> completedMapPackLvls = {};
 
 	std::vector<std::pair<int, size_t>> colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn {};
 

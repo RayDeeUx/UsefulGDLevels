@@ -224,6 +224,8 @@ namespace Utils {
 		if (!manager->levelIDsThatAppearOnce.empty()) manager->levelIDsThatAppearOnce.clear();
 		if (!manager->levelIDsThatAppearTwice.empty()) manager->levelIDsThatAppearTwice.clear();
 		if (!manager->levelIDsThatAppearThrice.empty()) manager->levelIDsThatAppearThrice.clear();
+		if (!manager->completedGauntletLvls.empty()) manager->completedGauntletLvls.clear();
+		if (!manager->completedMapPackLvls.empty()) manager->completedMapPackLvls.clear();
 		if (!manager->completedLevelIDs.empty()) manager->completedLevelIDs.clear();
 		if (!manager->completedListIDs.empty()) manager->completedListIDs.clear();
 		if (!manager->levelIDInfoMap.empty()) manager->levelIDInfoMap.clear();
@@ -436,12 +438,25 @@ namespace Utils {
 			);
 		}
 
-		for (GJGameLevel* level : CCArrayExt<GJGameLevel*>(GameLevelManager::get()->getCompletedLevels(false))) {
+		GameLevelManager* glm = GameLevelManager::get();
+		GameStatsManager* gsm = GameStatsManager::get();
+		for (GJGameLevel* level : CCArrayExt<GJGameLevel*>(glm->getCompletedLevels(false))) {
 			if (level) manager->completedLevelIDs.push_back(level->m_levelID.value());
+		}
+
+		// based on inline redefinitions from geode bindings
+		cocos2d::CCDictElement* element {};
+		cocos2d::CCDictElement* temp {};
+		HASH_ITER(hh, glm->m_gauntletLevels->m_pElements, element, temp) {
+			GJGameLevel* level = geode::cast::typeinfo_cast<GJGameLevel*>(element->getObject());
+			if (!level || level->m_normalPercent.value() < 100 || !gsm->hasCompletedLevel(level)) continue;
+			manager->completedGauntletLvls.push_back(level->m_levelID.value());
 		}
 
 		log::info("manager->date: {}", manager->date);
 		log::info("manager->yeahDontEvenBother: {}", manager->yeahDontEvenBother);
+		log::info("manager->completedGauntletLvls: {}", manager->completedGauntletLvls.size());
+		log::info("manager->completedMapPackLvls: {}", manager->completedMapPackLvls.size());
 		log::info("manager->completedLevelIDs: {}", manager->completedLevelIDs.size());
 		log::info("manager->completedListIDs: {}", manager->completedListIDs.size());
 		log::info("manager->levelIDsToLists: {}", manager->levelIDInfoMap.size());
