@@ -315,7 +315,7 @@ class $modify(MyLevelCell, LevelCell) {
 	void onUselessLists(CCObject* sender) {
 		const Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled || !sender || sender->getTag() != 20260627 || manager->yeahDontEvenBother) return;
-		log::info("asses");
+		Utils::showUsefulLevelInfo(this->m_level);
 	}
 	void addButtonBasedOnListFrequencyCount(const int numberOfLists) {
 		CCLabelBMFont* tempLabel = CCLabelBMFont::create(fmt::format("{} list{}", numberOfLists, numberOfLists != 1 ? "s" : "").c_str(), "bigFont.fnt");

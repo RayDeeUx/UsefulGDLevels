@@ -65,6 +65,12 @@ namespace Utils {
 
 	void sortLevelIDsByListFrequencyAndOtherTiebreakers(std::vector<int>& levelIDs);
 
+	void parseLevelListInfo(Manager* manager, std::string& listOfLevels, int& claimableDiamonds, intmax_t& numDiamonds, int& completedLists, int& claimableLists, const UsefulList& listEntry, geode::Ref<GJLevelList>& listRef);
+	void parseGauntletAndMapPackInfo(GJGameLevel* level, Manager* manager, const int levelIDBeingInvestigated, const UsefulLevel& structuredBindingsCanFuckRightTheFuckOff, std::string& gauntletInfo, std::string& mapPackInfo, const bool& didntComplete);
+
+	void showResults(GJGameLevel* level, Manager* manager, const UsefulLevel& structuredBindingsCanFuckRightTheFuckOff, const size_t numLists, std::string listOfLevels, int claimableDiamonds, intmax_t numDiamonds, int completedLists, int claimableLists, const bool didntComplete, const std::string& gauntletInfo, const std::string& mapPackInfo);
+
+	void showUselessLevelInfo(GJGameLevel* level);
 	void showUsefulLevelInfo(GJGameLevel* level);
 
 	void showTheLists();
