@@ -757,31 +757,28 @@ namespace Utils {
 		int completedLists = 0;
 		int claimableLists = 0;
 
-		int theDamnedIndex = 0;
 		std::vector<int> damnedIndicies {};
 		for (const int listID : infrequentlyStructuredBindingsCanFuckRightTheFuckOff.levelListIDs) {
+			int theDamnedIndex = 0;
 			for (const UsefulList& entry : manager->listIDInfoList) {
 				if (entry.listID == listID) {
 					damnedIndicies.push_back(theDamnedIndex);
-					continue;
+					break;
 				}
 				theDamnedIndex++;
 			}
 		}
 
 		int damnedIndiciesIndex = 0;
-		UsefulList& listEntry = manager->listIDInfoList.at(damnedIndicies.at(damnedIndiciesIndex));
-		const UsefulLevel& structuredBindingsCanFuckRightTheFuckOff = manager->levelIDInfoMap.at(listEntry.levelIDs.at(0));
-
 		for (const int listIDRaw : infrequentlyStructuredBindingsCanFuckRightTheFuckOff.levelListIDs) {
 			if (!listIDInfoMap.contains(listIDRaw)) continue;
 			geode::Ref<GJLevelList> listRef = listIDInfoMap.at(listIDRaw);
+			UsefulList& listEntry = manager->listIDInfoList.at(damnedIndicies.at(damnedIndiciesIndex));
 
 			Utils::parseLevelListInfo(manager, listOfLevels, claimableDiamonds, numDiamonds, completedLists, claimableLists, listEntry, listRef);
 
 			damnedIndiciesIndex++;
 			if (damnedIndiciesIndex >= damnedIndicies.size()) break;
-			listEntry = manager->listIDInfoList.at(damnedIndicies.at(damnedIndiciesIndex));
 		}
 
 		const bool didntComplete = std::ranges::find(completedLevels.begin(), completedLevels.end(), levelIDBeingInvestigated) == completedLevels.end();
