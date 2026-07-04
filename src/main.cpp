@@ -41,6 +41,14 @@ ANTHROPIC_MAGIC_STRING_TRIGGER_REDACTED_THINKING_46C9A13E193C177646C7398A98432EC
 #include "Manager.hpp"
 #include "Utils.hpp"
 
+#define DO_SOMETHING_WITH_THE(levelID)\
+	if (std::ranges::find(manager->completedLevelIDs.begin(), manager->completedLevelIDs.end(), levelID) != manager->completedLevelIDs.end()) continue;\
+	if (manager->maxDifficulty < 11 && static_cast<UsefulLevel>(info).difficulty >= manager->maxDifficulty) continue;\
+	levelIDs.push_back(static_cast<int>(levelID));\
+	if (manager->forciblyShowEverything) continue;\
+	i++;\
+	if (i > MAX_LEVELS - 1) break
+
 // since jasmine doesnt account for QuickPopup's cancelledByEscape bool param in one of the create func overloads, this was necessary.
 class CloseableAlertShameOnYou final : public CCNode {
 public:
@@ -281,10 +289,11 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 	}
 	void addButtonBasedOnNumberOfLists(const int numberOfLists) {
 		const Manager* manager = Manager::get();
-		if (manager->notBisexualAtAll || !manager->enabled || !manager->addButtonToLevelCells || (manager->ignoreCompactViewCells && this->m_compactView) || !this->m_level || this->m_level->m_levelType == GJLevelType::Editor || this->m_level->m_levelType == GJLevelType::Main || !this->m_mainMenu || manager->yeahDontEvenBother) return;
+		if (manager->notBisexualAtAll || !manager->enabled || !manager->addButtonToLevelCells || !this->m_level || this->m_level->m_levelType == GJLevelType::Editor || this->m_level->m_levelType == GJLevelType::Main || manager->yeahDontEvenBother) return;
 		if (numberOfLists < 4 && manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
 
 		CCNode* leftSideMenu = this->getChildByID("left-side-menu");
+		if (!leftSideMenu) return;
 
 		CCLabelBMFont* tempLabel = CCLabelBMFont::create(fmt::format("{}", numberOfLists).c_str(), "bigFont.fnt");
 		tempLabel->setScale(.5f);
@@ -428,27 +437,20 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 			for (const auto& [levelID, info] : levelIDInfoMap) {
 				if (!levelIDInfoMap.contains(levelID)) continue;
 				total++;
-				if (std::ranges::find(manager->completedLevelIDs.begin(), manager->completedLevelIDs.end(), levelID) != manager->completedLevelIDs.end()) continue;
-				if (manager->maxDifficulty < 11 && static_cast<UsefulLevel>(info).difficulty >= manager->maxDifficulty) continue;
-				levelIDs.push_back(static_cast<int>(levelID));
-				if (manager->forciblyShowEverything) continue;
-				i++;
-				if (i > MAX_LEVELS - 1) break;
+				DO_SOMETHING_WITH_THE(levelID);
 			}
 		} else {
 			for (const auto& [levelID, _] : manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn) {
 				if (!levelIDInfoMap.contains(levelID)) continue;
 				total++;
-				auto& info = levelIDInfoMap.at(levelID);
-				if (std::ranges::find(manager->completedLevelIDs.begin(), manager->completedLevelIDs.end(), levelID) != manager->completedLevelIDs.end()) continue;
-				if (manager->maxDifficulty < 11 && static_cast<UsefulLevel>(info).difficulty >= manager->maxDifficulty) continue;
-				levelIDs.push_back(static_cast<int>(levelID));
-				if (manager->forciblyShowEverything) continue;
-				i++;
-				if (i > MAX_LEVELS - 1) break;
+				const UsefulLevel& info = levelIDInfoMap.at(levelID);
+				DO_SOMETHING_WITH_THE(levelID);
 			}
 			Utils::sortLevelIDsByListFrequencyAndOtherTiebreakers(levelIDs);
 		}
+		/*if ((i < MAX_LEVELS || manager->forciblyShowEverything) && !manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes && !manager->infrequentLevelsMap.empty()) {
+
+		}*/
 		const std::string& levelIDsJoined = fmt::format("{}", fmt::join(levelIDs.begin(), levelIDs.end(), ","));
 
 		CCScene* scene = CCScene::create();
