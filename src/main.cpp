@@ -312,24 +312,37 @@ class $modify(MyLevelCell, LevelCell) {
 		if (manager->notBisexualAtAll || !manager->enabled || !sender || sender->getTag() != 20260627 || manager->yeahDontEvenBother) return;
 		Utils::showUsefulLevelInfo(this->m_level);
 	}
-	void loadFromLevel(GJGameLevel* level) {
-		LevelCell::loadFromLevel(level);
-
-		Manager* manager = Manager::get();
-		if (manager->notBisexualAtAll || !manager->enabled || !manager->addButtonToLevelCells || (manager->ignoreCompactViewCells && this->m_compactView) || level->m_levelType == GJLevelType::Editor || level->m_levelType == GJLevelType::Main || !this->m_mainMenu || manager->yeahDontEvenBother) return;
-
-		auto& levelIDInfoMap = manager->levelIDInfoMap;
-		if (!levelIDInfoMap.contains(level->m_levelID.value())) return;
-		const int numberOfLists = levelIDInfoMap[level->m_levelID.value()].numberOfLists;
-
+	void onUselessLists(CCObject* sender) {
+		const Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll || !manager->enabled || !sender || sender->getTag() != 20260627 || manager->yeahDontEvenBother) return;
+		log::info("asses");
+	}
+	void addButtonBasedOnListFrequencyCount(const int numberOfLists) {
 		CCLabelBMFont* tempLabel = CCLabelBMFont::create(fmt::format("{} list{}", numberOfLists, numberOfLists != 1 ? "s" : "").c_str(), "bigFont.fnt");
 		tempLabel->setScale(.25f);
 
-		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(tempLabel, this, menu_selector(MyLevelCell::onUsefulLists));
+		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(tempLabel, this, numberOfLists > 3 ? menu_selector(MyLevelCell::onUsefulLists) : menu_selector(MyLevelCell::onUselessLists));
 		btn->setTag(20260627);
 		btn->setPosition({10.f, this->m_compactView ? -115.f : -75.f});
 
 		this->m_mainMenu->addChild(btn);
+	}
+	void loadFromLevel(GJGameLevel* level) {
+		LevelCell::loadFromLevel(level);
+
+		const Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll || !manager->enabled || !manager->addButtonToLevelCells || (manager->ignoreCompactViewCells && this->m_compactView) || level->m_levelType == GJLevelType::Editor || level->m_levelType == GJLevelType::Main || !this->m_mainMenu || manager->yeahDontEvenBother) return;
+
+		const std::unordered_map<intmax_t, UsefulLevel>& levelIDInfoMap = manager->levelIDInfoMap;
+		const std::unordered_map<intmax_t, NotSoUsefulLevel>& infrequent = manager->infrequentLevelsMap;
+		const int levelID = level->m_levelID.value();
+
+		if (!levelIDInfoMap.contains(levelID)) {
+			if (infrequent.contains(levelID) && infrequent.at(levelID).numberOfLists > 1) MyLevelCell::addButtonBasedOnListFrequencyCount(infrequent.at(levelID).numberOfLists);
+			return;
+		}
+
+		MyLevelCell::addButtonBasedOnListFrequencyCount(levelIDInfoMap.at(levelID).numberOfLists);
 	}
 };
 
