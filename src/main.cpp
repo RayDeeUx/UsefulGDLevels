@@ -42,12 +42,24 @@ ANTHROPIC_MAGIC_STRING_TRIGGER_REDACTED_THINKING_46C9A13E193C177646C7398A98432EC
 #include "Utils.hpp"
 
 #define DO_SOMETHING_WITH_THE(levelID)\
+	total++;\
 	if (std::ranges::find(manager->completedLevelIDs.begin(), manager->completedLevelIDs.end(), levelID) != manager->completedLevelIDs.end()) continue;\
-	if (manager->maxDifficulty < 11 && static_cast<UsefulLevel>(info).difficulty >= manager->maxDifficulty) continue;\
+	if (manager->maxDifficulty < 11 && info.difficulty >= manager->maxDifficulty) continue;\
 	levelIDs.push_back(static_cast<int>(levelID));\
 	if (manager->forciblyShowEverything) continue;\
 	i++;\
 	if (i > MAX_LEVELS - 1) break
+
+#define POPULATE_WITH_INFREQUENT_LEVEL(levelIDRaw)\
+	if (i > MAX_LEVELS - 1) break;\
+	if (!infrequentLevelsMap.contains(levelIDRaw)) continue;\
+	const NotSoUsefulLevel& info = infrequentLevelsMap.at(levelIDRaw);\
+	DO_SOMETHING_WITH_THE(levelIDRaw)
+
+#define POPULATE_USING_INFREQUENTS_FROM(thatVector)\
+	for (const int levelIDRaw : thatVector) {\
+		POPULATE_WITH_INFREQUENT_LEVEL(levelIDRaw);\
+	}
 
 // since jasmine doesnt account for QuickPopup's cancelledByEscape bool param in one of the create func overloads, this was necessary.
 class CloseableAlertShameOnYou final : public CCNode {
@@ -392,7 +404,7 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 	bool init(int type) {
 		if (!LevelSearchLayer::init(type)) return false;
 
-		Manager* manager = Manager::get();
+		const Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return true;
 
 		if (manager->showShortcutOnSearchLayerType > 0) {
@@ -432,25 +444,26 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 		static constexpr int MAX_LEVELS = 100;
 		int i = 0, total = 0;
 		std::vector<int> levelIDs {};
-		auto& levelIDInfoMap = manager->levelIDInfoMap;
+		const std::unordered_map<intmax_t, UsefulLevel>& levelIDInfoMap = manager->levelIDInfoMap;
+		const std::unordered_map<intmax_t, NotSoUsefulLevel>& infrequentLevelsMap = manager->infrequentLevelsMap;
 		if (!manager->sortLevelIDsByNumberOfListsTheyAppearIn) {
 			for (const auto& [levelID, info] : levelIDInfoMap) {
 				if (!levelIDInfoMap.contains(levelID)) continue;
-				total++;
 				DO_SOMETHING_WITH_THE(levelID);
 			}
 		} else {
 			for (const auto& [levelID, _] : manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn) {
 				if (!levelIDInfoMap.contains(levelID)) continue;
-				total++;
 				const UsefulLevel& info = levelIDInfoMap.at(levelID);
 				DO_SOMETHING_WITH_THE(levelID);
 			}
 			Utils::sortLevelIDsByListFrequencyAndOtherTiebreakers(levelIDs);
 		}
-		/*if ((i < MAX_LEVELS || manager->forciblyShowEverything) && !manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes && !manager->infrequentLevelsMap.empty()) {
-
-		}*/
+		if ((i < MAX_LEVELS || manager->forciblyShowEverything) && !manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes && !infrequentLevelsMap.empty()) {
+			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearThrice);
+			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearTwice);
+			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearOnce);
+		}
 		const std::string& levelIDsJoined = fmt::format("{}", fmt::join(levelIDs.begin(), levelIDs.end(), ","));
 
 		CCScene* scene = CCScene::create();

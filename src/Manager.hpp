@@ -110,6 +110,7 @@ struct NotSoUsefulLevel {
 	size_t numberOfLists;
 	std::vector<intmax_t> levelListIDs;
 	GauntletMapPackInfo gauntletMapPackInfo {};
+	intmax_t difficulty = -1;
 };
 
 struct UsefulList {
