@@ -89,30 +89,27 @@ public:
 
 using namespace geode::prelude;
 
-struct UsefulLevel {
-	intmax_t difficulty;
-	intmax_t starCount;
-	int length;
-	size_t numberOfLists;
-	std::vector<int> levelListIndicies;
-	std::string gauntletName = "";
-	intmax_t gauntletIndex = -1;
-	std::string mapPackName = "";
-	intmax_t mapPackIndex = -1;
-	intmax_t mapPackArrayIndex = -1;
-};
-
-struct NotSoUsefulLevel {
-	size_t numberOfLists;
-	std::vector<intmax_t> levelListIDs;
-};
-
 struct GauntletMapPackInfo {
 	std::string gauntletName = "";
 	intmax_t gauntletIndex = -1;
 	std::string mapPackName = "";
 	intmax_t mapPackIndex = -1;
 	intmax_t mapPackArrayIndex = -1;
+};
+
+struct UsefulLevel {
+	intmax_t difficulty;
+	intmax_t starCount;
+	int length;
+	size_t numberOfLists;
+	std::vector<int> levelListIndicies;
+	GauntletMapPackInfo gauntletMapPackInfo {};
+};
+
+struct NotSoUsefulLevel {
+	size_t numberOfLists;
+	std::vector<intmax_t> levelListIDs;
+	GauntletMapPackInfo gauntletMapPackInfo {};
 };
 
 struct UsefulList {

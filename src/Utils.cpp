@@ -292,17 +292,21 @@ namespace Utils {
 			const std::string& mapPackName = canParseMapPack ? levelEntry["mapPack"]["name"].asString().unwrap() : "";
 			const intmax_t mapPackIndex = canParseMapPack ? levelEntry["mapPack"]["index"].asInt().unwrapOr(-1) : -1;
 
+			GauntletMapPackInfo gmpi = GauntletMapPackInfo {
+				.gauntletName = gauntletName,
+				.gauntletIndex = gauntletIndex,
+				.mapPackName = mapPackName,
+				.mapPackIndex = mapPackIndex,
+				.mapPackArrayIndex = mapPackArrayIndex
+			};
+
 			manager->levelIDInfoMap[levelID] = UsefulLevel {
 				.difficulty = difficultyIndex,
 				.starCount = stars,
 				.length = Manager::levelLengthToIntegerFetch(attemptedLength.unwrap()),
 				.numberOfLists = numberOfLists,
 				.levelListIndicies = std::move(listIndicies),
-				.gauntletName = gauntletName,
-				.gauntletIndex = gauntletIndex,
-				.mapPackName = mapPackName,
-				.mapPackIndex = mapPackIndex,
-				.mapPackArrayIndex = mapPackArrayIndex
+				.gauntletMapPackInfo = gmpi
 			};
 		}
 
@@ -481,7 +485,8 @@ namespace Utils {
 					if (!infrequent.contains(levelID)) {
 						infrequent[levelID] = NotSoUsefulLevel{
 							.numberOfLists = 1,
-							.levelListIDs = std::vector<intmax_t>{ list.listID }
+							.levelListIDs = std::vector<intmax_t>{ list.listID },
+							.gauntletMapPackInfo = GauntletMapPackInfo {}
 						};
 						continue;
 					}
@@ -784,9 +789,8 @@ namespace Utils {
 		const bool didntComplete = std::ranges::find(completedLevels.begin(), completedLevels.end(), levelIDBeingInvestigated) == completedLevels.end();
 		std::string gauntletInfo;
 		std::string mapPackInfo;
-		GauntletMapPackInfo gauntletAndMapPackStruct = {};
 
-		Utils::parseGauntletAndMapPackInfo(level, manager, levelIDBeingInvestigated, gauntletAndMapPackStruct, gauntletInfo, mapPackInfo, didntComplete);
+		Utils::parseGauntletAndMapPackInfo(level, manager, levelIDBeingInvestigated, infrequentlyStructuredBindingsCanFuckRightTheFuckOff.gauntletMapPackInfo, gauntletInfo, mapPackInfo, didntComplete);
 
 		Utils::showResults(level, manager, infrequentlyStructuredBindingsCanFuckRightTheFuckOff.numberOfLists, numLists, listOfLevels, claimableDiamonds, numDiamonds, completedLists, claimableLists, didntComplete, gauntletInfo, mapPackInfo);
 	}
@@ -830,15 +834,8 @@ namespace Utils {
 		const bool didntComplete = std::ranges::find(completedLevels.begin(), completedLevels.end(), levelIDBeingInvestigated) == completedLevels.end();
 		std::string gauntletInfo;
 		std::string mapPackInfo;
-		GauntletMapPackInfo gauntletAndMapPackStruct = {
-			.gauntletIndex = structuredBindingsCanFuckRightTheFuckOff.gauntletIndex,
-			.gauntletName = structuredBindingsCanFuckRightTheFuckOff.gauntletName,
-			.mapPackIndex = structuredBindingsCanFuckRightTheFuckOff.mapPackIndex,
-			.mapPackName = structuredBindingsCanFuckRightTheFuckOff.mapPackName,
-			.mapPackArrayIndex = structuredBindingsCanFuckRightTheFuckOff.mapPackArrayIndex
-		};
 
-		Utils::parseGauntletAndMapPackInfo(level, manager, levelIDBeingInvestigated, gauntletAndMapPackStruct, gauntletInfo, mapPackInfo, didntComplete);
+		Utils::parseGauntletAndMapPackInfo(level, manager, levelIDBeingInvestigated, structuredBindingsCanFuckRightTheFuckOff.gauntletMapPackInfo, gauntletInfo, mapPackInfo, didntComplete);
 
 		Utils::showResults(level, manager, structuredBindingsCanFuckRightTheFuckOff.numberOfLists, numLists, listOfLevels, claimableDiamonds, numDiamonds, completedLists, claimableLists, didntComplete, gauntletInfo, mapPackInfo);
 	}
