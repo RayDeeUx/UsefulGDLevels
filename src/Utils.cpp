@@ -588,7 +588,7 @@ namespace Utils {
 		listOfLevels += "\n";
 	}
 
-	void parseGauntletAndMapPackInfo(GJGameLevel* level, Manager* manager, const int levelIDBeingInvestigated, const UsefulLevel& structuredBindingsCanFuckRightTheFuckOff, std::string& gauntletInfo, std::string& mapPackInfo, const bool& didntComplete) {
+	void parseGauntletAndMapPackInfo(GJGameLevel* level, Manager* manager, const int levelIDBeingInvestigated, const GauntletMapPackInfo& structuredBindingsCanFuckRightTheFuckOff, std::string& gauntletInfo, std::string& mapPackInfo, const bool& didntComplete) {
 		gauntletInfo = "";
 		if (!structuredBindingsCanFuckRightTheFuckOff.gauntletName.empty() && structuredBindingsCanFuckRightTheFuckOff.gauntletIndex > 0) {
 			gauntletInfo = fmt::format(
@@ -661,65 +661,10 @@ namespace Utils {
 		}
 	}
 
-	void showUselessLevelInfo(GJGameLevel* level) {
-		if (!level) return;
-
-		Manager* manager = Manager::get();
-		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return;
-
-		const int levelIDBeingInvestigated = level->m_levelID.value();
-		const std::unordered_map<intmax_t, NotSoUsefulLevel>& infrequent = manager->infrequentLevelsMap;
-		const std::unordered_map<int, Ref<GJLevelList>>& listIDInfoMap = manager->levelLists;
-		const std::vector<intmax_t>& completedLevels = manager->completedLevelIDs;
-
-		if (!infrequent.contains(levelIDBeingInvestigated)) {
-			FLAlertLayer* ohNo = FLAlertLayer::create("Oh no!", "This level is too useful for level list grinding!", "Aww man...");
-			Utils::makeUndraggable(ohNo);
-			ohNo->show();
-			return;
-		}
-
-		const NotSoUsefulLevel& infrequentlyStructuredBindingsCanFuckRightTheFuckOff = infrequent.at(levelIDBeingInvestigated);
-		const size_t numLists = infrequentlyStructuredBindingsCanFuckRightTheFuckOff.numberOfLists;
-		std::string listOfLevels = "";
-		int claimableDiamonds = 0;
-		intmax_t numDiamonds = 0;
-		int completedLists = 0;
-		int claimableLists = 0;
-		int theDamnedIndex = 0;
-
-		for (const int listID : infrequentlyStructuredBindingsCanFuckRightTheFuckOff.levelListIDs) {
-			for (const UsefulList& entry : manager->listIDInfoList) {
-				if (entry.listID == listID) break;
-				theDamnedIndex++;
-			}
-		}
-
-		const UsefulList& listEntry = manager->listIDInfoList.at(theDamnedIndex);
-		const UsefulLevel& structuredBindingsCanFuckRightTheFuckOff = manager->levelIDInfoMap.at(listEntry.levelIDs.at(0));
-
-		for (const int listIDRaw : infrequentlyStructuredBindingsCanFuckRightTheFuckOff.levelListIDs) {
-			if (!listIDInfoMap.contains(listIDRaw)) continue;
-
-			if (!manager->levelLists.contains(listIDRaw)) continue;
-			geode::Ref<GJLevelList> listRef = listIDInfoMap.at(listIDRaw);
-
-			Utils::parseLevelListInfo(manager, listOfLevels, claimableDiamonds, numDiamonds, completedLists, claimableLists, listEntry, listRef);
-		}
-
-		const bool didntComplete = std::ranges::find(completedLevels.begin(), completedLevels.end(), levelIDBeingInvestigated) == completedLevels.end();
-		std::string gauntletInfo;
-		std::string mapPackInfo;
-
-		Utils::parseGauntletAndMapPackInfo(level, manager, levelIDBeingInvestigated, structuredBindingsCanFuckRightTheFuckOff, gauntletInfo, mapPackInfo, didntComplete);
-
-		Utils::showResults(level, manager, structuredBindingsCanFuckRightTheFuckOff, numLists, listOfLevels, claimableDiamonds, numDiamonds, completedLists, claimableLists, didntComplete, gauntletInfo, mapPackInfo);
-	}
-
-	void showResults(GJGameLevel* level, Manager* manager, const UsefulLevel& structuredBindingsCanFuckRightTheFuckOff, const size_t numLists, std::string listOfLevels, int claimableDiamonds, intmax_t numDiamonds, int completedLists, int claimableLists, const bool didntComplete, const std::string& gauntletInfo, const std::string& mapPackInfo) {
+	void showResults(GJGameLevel* level, Manager* manager, const int numberOfLists, const size_t numLists, std::string listOfLevels, int claimableDiamonds, intmax_t numDiamonds, int completedLists, int claimableLists, const bool didntComplete, const std::string& gauntletInfo, const std::string& mapPackInfo) {
 		FLAlertLayer* info {};
 
-		if (completedLists != structuredBindingsCanFuckRightTheFuckOff.numberOfLists || (completedLists == structuredBindingsCanFuckRightTheFuckOff.numberOfLists && claimableLists > 0)) {
+		if (completedLists != numberOfLists || (completedLists == numberOfLists && claimableLists > 0)) {
 			const std::string& disclaimer = completedLists > 0 ?
 				fmt::format(
 					" (<cg>{}</c> completed, <co>{}</c> remaining)",
@@ -786,6 +731,69 @@ namespace Utils {
 		info->show();
 	}
 
+	void showUselessLevelInfo(GJGameLevel* level) {
+		if (!level) return;
+
+		Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return;
+
+		const int levelIDBeingInvestigated = level->m_levelID.value();
+		const std::unordered_map<intmax_t, NotSoUsefulLevel>& infrequent = manager->infrequentLevelsMap;
+		const std::unordered_map<int, Ref<GJLevelList>>& listIDInfoMap = manager->levelLists;
+		const std::vector<intmax_t>& completedLevels = manager->completedLevelIDs;
+
+		if (!infrequent.contains(levelIDBeingInvestigated)) {
+			FLAlertLayer* ohNo = FLAlertLayer::create("Oh no!", "This level is too useful for level list grinding!", "Aww man...");
+			Utils::makeUndraggable(ohNo);
+			ohNo->show();
+			return;
+		}
+
+		const NotSoUsefulLevel& infrequentlyStructuredBindingsCanFuckRightTheFuckOff = infrequent.at(levelIDBeingInvestigated);
+		const size_t numLists = infrequentlyStructuredBindingsCanFuckRightTheFuckOff.numberOfLists;
+		std::string listOfLevels = "";
+		int claimableDiamonds = 0;
+		intmax_t numDiamonds = 0;
+		int completedLists = 0;
+		int claimableLists = 0;
+
+		int theDamnedIndex = 0;
+		std::vector<int> damnedIndicies {};
+		for (const int listID : infrequentlyStructuredBindingsCanFuckRightTheFuckOff.levelListIDs) {
+			for (const UsefulList& entry : manager->listIDInfoList) {
+				if (entry.listID == listID) {
+					damnedIndicies.push_back(theDamnedIndex);
+					continue;
+				}
+				theDamnedIndex++;
+			}
+		}
+
+		int damnedIndiciesIndex = 0;
+		UsefulList& listEntry = manager->listIDInfoList.at(damnedIndicies.at(damnedIndiciesIndex));
+		const UsefulLevel& structuredBindingsCanFuckRightTheFuckOff = manager->levelIDInfoMap.at(listEntry.levelIDs.at(0));
+
+		for (const int listIDRaw : infrequentlyStructuredBindingsCanFuckRightTheFuckOff.levelListIDs) {
+			if (!listIDInfoMap.contains(listIDRaw)) continue;
+			geode::Ref<GJLevelList> listRef = listIDInfoMap.at(listIDRaw);
+
+			Utils::parseLevelListInfo(manager, listOfLevels, claimableDiamonds, numDiamonds, completedLists, claimableLists, listEntry, listRef);
+
+			damnedIndiciesIndex++;
+			if (damnedIndiciesIndex >= damnedIndicies.size()) break;
+			listEntry = manager->listIDInfoList.at(damnedIndicies.at(damnedIndiciesIndex));
+		}
+
+		const bool didntComplete = std::ranges::find(completedLevels.begin(), completedLevels.end(), levelIDBeingInvestigated) == completedLevels.end();
+		std::string gauntletInfo;
+		std::string mapPackInfo;
+		GauntletMapPackInfo gauntletAndMapPackStruct = {};
+
+		Utils::parseGauntletAndMapPackInfo(level, manager, levelIDBeingInvestigated, gauntletAndMapPackStruct, gauntletInfo, mapPackInfo, didntComplete);
+
+		Utils::showResults(level, manager, infrequentlyStructuredBindingsCanFuckRightTheFuckOff.numberOfLists, numLists, listOfLevels, claimableDiamonds, numDiamonds, completedLists, claimableLists, didntComplete, gauntletInfo, mapPackInfo);
+	}
+
 	void showUsefulLevelInfo(GJGameLevel* level) {
 		if (!level) return;
 
@@ -825,10 +833,17 @@ namespace Utils {
 		const bool didntComplete = std::ranges::find(completedLevels.begin(), completedLevels.end(), levelIDBeingInvestigated) == completedLevels.end();
 		std::string gauntletInfo;
 		std::string mapPackInfo;
+		GauntletMapPackInfo gauntletAndMapPackStruct = {
+			.gauntletIndex = structuredBindingsCanFuckRightTheFuckOff.gauntletIndex,
+			.gauntletName = structuredBindingsCanFuckRightTheFuckOff.gauntletName,
+			.mapPackIndex = structuredBindingsCanFuckRightTheFuckOff.mapPackIndex,
+			.mapPackName = structuredBindingsCanFuckRightTheFuckOff.mapPackName,
+			.mapPackArrayIndex = structuredBindingsCanFuckRightTheFuckOff.mapPackArrayIndex
+		};
 
-		Utils::parseGauntletAndMapPackInfo(level, manager, levelIDBeingInvestigated, structuredBindingsCanFuckRightTheFuckOff, gauntletInfo, mapPackInfo, didntComplete);
+		Utils::parseGauntletAndMapPackInfo(level, manager, levelIDBeingInvestigated, gauntletAndMapPackStruct, gauntletInfo, mapPackInfo, didntComplete);
 
-		Utils::showResults(level, manager, structuredBindingsCanFuckRightTheFuckOff, numLists, listOfLevels, claimableDiamonds, numDiamonds, completedLists, claimableLists, didntComplete, gauntletInfo, mapPackInfo);
+		Utils::showResults(level, manager, structuredBindingsCanFuckRightTheFuckOff.numberOfLists, numLists, listOfLevels, claimableDiamonds, numDiamonds, completedLists, claimableLists, didntComplete, gauntletInfo, mapPackInfo);
 	}
 
 	void showTheLists() {

@@ -107,6 +107,14 @@ struct NotSoUsefulLevel {
 	std::vector<intmax_t> levelListIDs;
 };
 
+struct GauntletMapPackInfo {
+	std::string gauntletName = "";
+	intmax_t gauntletIndex = -1;
+	std::string mapPackName = "";
+	intmax_t mapPackIndex = -1;
+	intmax_t mapPackArrayIndex = -1;
+};
+
 struct UsefulList {
 	intmax_t listID;
 	std::string name;
