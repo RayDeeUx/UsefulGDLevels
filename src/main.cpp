@@ -215,7 +215,8 @@ over with
 class $modify(MyGJLevelList, GJLevelList) {
 	static GJLevelList* create(cocos2d::CCDictionary* dict) {
 		GJLevelList* ret = GJLevelList::create(dict);
-		if (Manager::get()->notBisexualAtAll) return ret;
+		Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll) return ret;
 		if (ret->m_listType == GJLevelType::Editor || ret->m_listType == GJLevelType::Main || ret->m_listID < 1 || ret->m_diamonds < 1) return ret;
 		/*
 		for (auto obj : CCArrayExt(dict->allKeys())) {
@@ -225,8 +226,7 @@ class $modify(MyGJLevelList, GJLevelList) {
 			}
 		}
 		*/
-		Manager* manager = Manager::get();
-		auto& lists = manager->levelLists;
+		std::unordered_map<int, Ref<GJLevelList>>& lists = manager->levelLists;
 		if (lists.contains(ret->m_listID)) lists.erase(ret->m_listID);
 		lists[ret->m_listID] = geode::Ref<GJLevelList>(ret);
 		return ret;
@@ -461,11 +461,14 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 		// NOPE. NEVER HAPPENING. THIS REQUIRES LOADING ~7K LEVEL CELLS AND I'M NOT RISKING THAT SHIT. FUCK THAT.
 		// would anyone even have enough RAM to scroll through that many levels anyway?
 		// maybe it'll be more manageable if i lock this behind "!manager->forciblyShowEverything" (disabled forciblyShowEverything setting)
+		// ...nevermind. keep as is for proof that it's technically possible
+		/*
 		if (!manager->forciblyShowEverything && i < MAX_LEVELS && !manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes && !infrequentLevelsMap.empty()) {
 			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearThrice);
 			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearTwice);
 			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearOnce);
 		}
+		*/
 		const std::string& levelIDsJoined = fmt::format("{}", fmt::join(levelIDs.begin(), levelIDs.end(), ","));
 
 		CCScene* scene = CCScene::create();
