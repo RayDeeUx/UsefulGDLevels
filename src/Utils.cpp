@@ -740,7 +740,7 @@ namespace Utils {
 		if (!level) return;
 
 		Manager* manager = Manager::get();
-		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return;
+		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother || manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
 
 		const int levelIDBeingInvestigated = level->m_levelID.value();
 		const std::unordered_map<intmax_t, NotSoUsefulLevel>& infrequent = manager->infrequentLevelsMap;
