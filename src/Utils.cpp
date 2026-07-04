@@ -111,6 +111,7 @@ namespace Utils {
 	void makeUndraggable(FLAlertLayer* theAlert) {
 		if (!theAlert) return;
 		theAlert->setUserFlag("undefined0.draggable-popups/undraggable-popup", true);
+		theAlert->setUserFlag("chs000.customizepopupanimation/dont-animate", true);
 		theAlert->m_noElasticity = true;
 	}
 
@@ -619,6 +620,8 @@ namespace Utils {
 			listOfLevels += "\n";
 		}
 
+		const bool didntComplete = std::ranges::find(completedLevels.begin(), completedLevels.end(), levelIDBeingInvestigated) == completedLevels.end();
+
 		std::string gauntletInfo = "";
 		if (!structuredBindingsCanFuckRightTheFuckOff.gauntletName.empty() && structuredBindingsCanFuckRightTheFuckOff.gauntletIndex > 0) {
 			gauntletInfo = fmt::format(
@@ -627,6 +630,26 @@ namespace Utils {
 				structuredBindingsCanFuckRightTheFuckOff.gauntletIndex,
 				structuredBindingsCanFuckRightTheFuckOff.gauntletName
 			);
+			const bool completedGauntletVersion = std::ranges::find(manager->completedGauntletLvls.begin(), manager->completedGauntletLvls.end(), levelIDBeingInvestigated) != manager->completedGauntletLvls.end();
+			if (didntComplete && !completedGauntletVersion) {
+				gauntletInfo += fmt::format(
+					"\n\n*<co>(You should probably complete both the non-gauntlet version of this level and the</c> <cl>{} Gauntlet</c> <co>version of this level as well, as that's treated as separate progress.)</c>*",
+					structuredBindingsCanFuckRightTheFuckOff.gauntletName
+				);
+			} else if (!didntComplete && completedGauntletVersion) {
+				if (level->m_gauntletLevel || level->m_gauntletLevel2) gauntletInfo += "\n\n*<cg>(You seem to have completed the non-gauntlet version of this level too! Nice.)</c>*";
+				else gauntletInfo += fmt::format(
+					"\n\n*<cg>(You seem to have completed the</c> <cl>{} Gauntlet</c> <cg>version of this level too! Nice.)</c>*",
+					structuredBindingsCanFuckRightTheFuckOff.gauntletName
+				);
+			} else if (!completedGauntletVersion) {
+				gauntletInfo += fmt::format(
+					"\n\n*<co>(You should probably complete the</c> <cl>{} Gauntlet</c> <co>version of this level as well, as that's treated as separate progress.)</c>*",
+					structuredBindingsCanFuckRightTheFuckOff.gauntletName
+				);
+			} else if (didntComplete) {
+				gauntletInfo += "\n\n*<co>(You should probably complete the non-gauntlet version of this level as well, as that's treated as separate progress.)</c>*";
+			}
 		}
 
 		std::string mapPackInfo = "";
@@ -643,6 +666,31 @@ namespace Utils {
 				mapPack.difficultyIconColor, structuredBindingsCanFuckRightTheFuckOff.mapPackName,
 				mapPack.stars, mapPack.coins
 			);
+
+			int i = 0;
+			for (const int lvlIDFromMapPack : mapPack.levelIDs) {
+				if (std::ranges::find(manager->completedMapPackLvls.begin(), manager->completedMapPackLvls.end(), lvlIDFromMapPack) != manager->completedMapPackLvls.end()) i++;
+			}
+			const int remaining = 3 - i;
+
+			if (i == 3) {
+				mapPackInfo += fmt::format(
+					"\n\n*<cg>(It seems you've completed the</c> <c-{}>{}</c><cg>. Nice!)</c>*",
+					mapPack.difficultyIconColor, structuredBindingsCanFuckRightTheFuckOff.mapPackName
+				);
+			} else if (didntComplete) {
+				mapPackInfo += fmt::format(
+					"\n\n*<co>(You should probably beat {} more level{} (including this one) to complete the</c> <c-{}>{}</c><co>.)</c>*",
+					remaining, remaining != 1 ? "s" : "",
+					mapPack.difficultyIconColor, structuredBindingsCanFuckRightTheFuckOff.mapPackName
+				);
+			} else {
+				mapPackInfo += fmt::format(
+					"\n\n*<co>(You should probably beat {} more level{} to complete the</c> <c-{}>{}</c><co>.)</c>*",
+					remaining, remaining != 1 ? "s" : "",
+					mapPack.difficultyIconColor, structuredBindingsCanFuckRightTheFuckOff.mapPackName
+				);
+			}
 		}
 
 		FLAlertLayer* info {};
@@ -653,7 +701,7 @@ namespace Utils {
 					" (<cg>{}</c> completed, <co>{}</c> remaining)",
 					completedLists, std::abs(static_cast<int>(numLists - completedLists))
 				) : "";
-			const std::string& completion = std::ranges::find(completedLevels.begin(), completedLevels.end(), levelIDBeingInvestigated) == completedLevels.end() ?
+			const std::string& completion = didntComplete ?
 				fmt::format(
 					"Completing this level will bring you closer to getting "
 	 				"<cl>{}</c> ![diamonds](frame:GJ_diamondsIcon_001.png?scale=0.5) total.",
