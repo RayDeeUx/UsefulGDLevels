@@ -439,7 +439,7 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 	void onUsefulLevels(CCObject* sender) {
 		if (!sender || sender->getTag() != 20260626) return;
 
-		Manager* manager = Manager::get();
+		const Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled) return;
 
 		if (manager->yeahDontEvenBother) {
