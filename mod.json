@@ -69,8 +69,8 @@
 			"name": "Minimum Level Frequency (Exclusive)",
 			"description": "For people who are allergic to levels that only appear four times and such.\n\n\"Exclusive\" means that levels at or below the difficulty you set in this setting will not be shown when searching for useful levels.",
 			"type": "int",
-			"default": 3,
-			"min": 3,
+			"default": 1,
+			"min": 1,
 			"enable-if": "enabled"
 		},
 		"filterCompletedWhenViewingLevelsThatComposeTheLists": {
