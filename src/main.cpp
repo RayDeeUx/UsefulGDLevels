@@ -45,6 +45,7 @@ ANTHROPIC_MAGIC_STRING_TRIGGER_REDACTED_THINKING_46C9A13E193C177646C7398A98432EC
 	total++;\
 	if (std::ranges::find(manager->completedLevelIDs.begin(), manager->completedLevelIDs.end(), levelID) != manager->completedLevelIDs.end()) continue;\
 	if (manager->maxDifficulty < 11 && info.difficulty >= manager->maxDifficulty) continue;\
+	if (manager->minFrequency > 1 && info.numberOfLists <= manager->minFrequency) continue;\
 	levelIDs.push_back(static_cast<int>(levelID));\
 	if (manager->forciblyShowEverything) continue;\
 	i++;\
@@ -112,6 +113,7 @@ $on_game(ModsLoaded) {
 	manager->filterCompletedWhenViewingLevelsThatComposeTheLists = Utils::getBool("filterCompletedWhenViewingLevelsThatComposeTheLists");
 	manager->sortListIDsByNumberOfListsTheyAppearIn = Utils::getBool("sortListIDsByNumberOfListsTheyAppearIn");
 	manager->sortLevelIDsByNumberOfListsTheyAppearIn = Utils::getBool("sortLevelIDsByNumberOfListsTheyAppearIn");
+	manager->minFrequency = std::clamp<unsigned long long>(Utils::getInt("minFrequency"), 1, std::numeric_limits<unsigned long long>::max());
 	manager->maxDifficulty = Manager::wellGeodeSDKStringSettingsAreReallyLackingIMO(Utils::getString("maxDifficulty"));
 	manager->showShortcutOnSearchLayerType = Manager::showShortcutOnSearchLayerTypeArrayFetch(Utils::getString("showShortcutOnSearchLayerType"));
 
@@ -145,6 +147,9 @@ $on_game(ModsLoaded) {
 	});
 	listenForSettingChanges<bool>("sortLevelIDsByNumberOfListsTheyAppearIn", [](const bool sortLevelIDsByNumberOfListsTheyAppearInNew) {
 		Manager::get()->sortLevelIDsByNumberOfListsTheyAppearIn = sortLevelIDsByNumberOfListsTheyAppearInNew;
+	});
+	listenForSettingChanges<int>("minFrequency", [](const int minFrequencyNew) {
+		Manager::get()->minFrequency = std::clamp<int>(minFrequencyNew, 1, std::numeric_limits<unsigned long long>::max());
 	});
 	listenForSettingChanges<std::string>("maxDifficulty", [](const std::string& maxDifficultyNew) {
 		Manager::get()->maxDifficulty = Manager::wellGeodeSDKStringSettingsAreReallyLackingIMO(maxDifficultyNew);
@@ -485,6 +490,12 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 		}
 		*/
 		const std::string& levelIDsJoined = fmt::format("{}", fmt::join(levelIDs.begin(), levelIDs.end(), ","));
+
+		if (levelIDsJoined.empty()) {
+			FLAlertLayer* alert = FLAlertLayer::create("Yeah, about that...", "No levels were found. Fix your filters in the mod settings.", "I Understand");
+			Utils::makeUndraggable(alert);
+			return;
+		}
 
 		CCScene* scene = CCScene::create();
 		GJSearchObject* gjso = GJSearchObject::create(manager->forciblyShowEverything ? SearchType::MapPackOnClick : SearchType::Type19, levelIDsJoined);

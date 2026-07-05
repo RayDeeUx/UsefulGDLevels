@@ -230,6 +230,8 @@ public:
 
 	int mapPackCutoffIndex = 0;
 
+	unsigned long long minFrequency = 0;
+
 	uint8_t maxDifficulty = 0;
 	uint8_t showShortcutOnSearchLayerType = 0;
 
