@@ -1,10 +1,14 @@
 # UsefulGDLevels Changelog
 ## v1.2.0
+- Filter levels by specifying a minimum level frequency and/or maximum level length.
+  - <c-aaaaaa>*These filters can be used together with the "Maximum Level Difficulty" filter from the mod's initial release.*</c>
+- Level sorting based on factors besides list frequency will now happen when using the cyan shortcut button on the level search menu.
+  - This setting uses the same tiebreaker system mentioned in v1.1.1's changelog.
+  - <c-aaaaaa>*List frequency __has been__ and will __always__ be a factor when pressing "Show Levels" (viewing search results of levels that comprise the incomplete level lists a level appears in).*</c>
 - Show information for levels appearing in three or two level lists.
   - <c-aaaaaa>*These levels are ignored by default to preserve the original mod experience.*</c>
-- Level sorting based on factors besides list frequency will now happen when using the cyan shortcut button on the level search menu.
-  - <c-aaaaaa>*List frequency __has been__ and will __always__ be a factor when pressing "Show Levels" (viewing search results of levels that comprise the incomplete level lists a level appears in).*</c>
 - Refactor some things here and there.
+- Recategorize some existing settings as a result of introducing new settings.
 ## v1.1.1
 - Display additional map pack/gauntlet information.
   - Incidentally, this also fixes a bug ever since the mod's initial release where some levels might have inaccurate list frequency information. (Map packs were counted as level lists.)

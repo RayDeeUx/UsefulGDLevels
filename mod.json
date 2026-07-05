@@ -50,7 +50,7 @@
 			"enable-if": "enabled && addButtonToLevelCells"
 		},
 		"filters-and-sorts-header": {
-			"name": "Filters, Sorts, and All That Jazz (or, \"RayDeeUx can't write good level filtering criteria or UI, so these options are here instead; cry about it\")",
+			"name": "Filters, Sorts, and All That Jazz (or, \"RayDeeUx can't write good level filtering criteria or UI; cry about it\")",
 			"type": "title"
 		},
 		"maxDifficulty": {
