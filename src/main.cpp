@@ -287,7 +287,7 @@ class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 		);
 		button->setZOrder(-2);
 		button->setTag(20260704);
-		button->setLayoutOptions(AxisLayoutOptions::create()->setRelativeScale(.95f));
+		button->setLayoutOptions(AxisLayoutOptions::create()->setRelativeScale(.85f));
 		button->setID("useful-levels-shortcuts-button"_spr);
 
 		infoMenu->addChild(button);
