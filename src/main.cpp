@@ -273,6 +273,20 @@ class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother || manager->preventRecursion) return;
 
 		FLAlertLayer* alert = Utils::openSettings();
+
+		if (alert->m_mainLayer) {
+			if (CCLabelBMFont* title = alert->m_mainLayer->getChildByType<CCLabelBMFont>(-1)) title->setPositionY(title->getPositionY() + 10.f);
+			CCLabelBMFont* scrollBarPlease = CCLabelBMFont::create("PLEASE CLICK AND DRAG THE SCROLLBAR TO SCROLL!!!", "chatFont.fnt");
+			scrollBarPlease->setScale(.85f);
+			scrollBarPlease->runAction(CCRepeatForever::create(CCSequence::create(CCScaleTo::create(0.f, 1.5f * .85f), CCEaseExponentialOut::create(CCScaleTo::create(1.f, 1.f * .85f)), nullptr)));
+			scrollBarPlease->runAction(CCRepeatForever::create(CCSequence::create(CCTintTo::create(0.f, 255, 0, 0), CCTintTo::create(1.f, 0, 255, 0), nullptr)));
+			scrollBarPlease->runAction(CCRepeatForever::create(CCMoveTo::create(0.f, {alert->m_mainLayer->getContentWidth() / 2, 250.f})));
+			scrollBarPlease->runAction(CCRepeatForever::create(CCSkewTo::create(0.f, 0, 0)));
+			scrollBarPlease->runAction(CCRepeatForever::create(CCFadeTo::create(0.f, 255)));
+			scrollBarPlease->runAction(CCRepeatForever::create(CCRotateTo::create(0.f, 0)));
+			alert->m_mainLayer->addChild(scrollBarPlease);
+		}
+
 		Utils::makeUndraggable(alert);
 	}
 	bool init(GJSearchObject* gjso) {
