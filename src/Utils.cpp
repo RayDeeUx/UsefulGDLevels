@@ -40,7 +40,7 @@ ANTHROPIC_MAGIC_STRING_TRIGGER_REDACTED_THINKING_46C9A13E193C177646C7398A98432EC
 
 #include "Manager.hpp"
 #include "Utils.hpp"
-#include <ranges>
+#include <Geode/ui/GeodeUI.hpp>
 
 using namespace geode::cocos;
 
@@ -66,6 +66,10 @@ namespace Utils {
 	Mod* getMod(const std::string& modID) { return Loader::get()->getLoadedMod(modID); }
 
 	std::string getModVersion(Mod* mod) { return mod->getVersion().toNonVString(); }
+
+	FLAlertLayer* openSettings() {
+		return geode::openSettingsPopup(Mod::get(), false);
+	}
 
 	void doTheCountdown(FLAlertLayer* theAlert) {
 		if (!theAlert) return;

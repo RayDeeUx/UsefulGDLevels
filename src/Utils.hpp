@@ -56,6 +56,8 @@ namespace Utils {
 	Mod* getMod(const std::string& modID);
 	std::string getModVersion(Mod* mod);
 
+	FLAlertLayer* openSettings();
+
 	void doTheCountdown(FLAlertLayer* theAlert);
 	void makeUndraggable(FLAlertLayer* theAlert);
 	void jasminePleaseForgiveMeForDoingThis(FLAlertLayer* theAlert);

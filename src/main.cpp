@@ -266,6 +266,37 @@ class $modify(MyPlayLayer, PlayLayer) {
 
 #include <Geode/modify/LevelBrowserLayer.hpp>
 class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
+	void onShortcutSettings(CCObject* sender) {
+		if (!sender || sender->getTag() != 20260704) return;
+		FLAlertLayer* alert = Utils::openSettings();
+		Utils::makeUndraggable(alert);
+		alert->show();
+	}
+	bool init(GJSearchObject* gjso) {
+		if (!LevelBrowserLayer::init(gjso)) return false;
+
+		const Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother || manager->preventRecursion) return true;
+		if (!this->getUserFlag("useful-gd-lists-mode"_spr)) return true;
+		if (!this->getUserObject("actual-hits"_spr) || !this->getUserObject("displayed-hits"_spr)) return true;
+
+		CCNode* infoMenu = this->getChildByID("info-menu");
+		if (!infoMenu) return true;
+
+		CCMenuItemSpriteExtra* button = CCMenuItemSpriteExtra::create(
+			CircleButtonSprite::create(CCSprite::create("logo.png"_spr), CircleBaseColor::Gray, CircleBaseSize::SmallAlt),
+			this, menu_selector(MyLevelBrowserLayer::onShortcutSettings)
+		);
+		button->setZOrder(-2);
+		button->setTag(20260704);
+		button->setLayoutOptions(AxisLayoutOptions::create()->setRelativeScale(.95f));
+		button->setID("useful-levels-shortcuts-button"_spr);
+
+		infoMenu->addChild(button);
+		infoMenu->updateLayout();
+
+		return true;
+	}
 	void onInfo(CCObject* sender) {
 		const Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return LevelBrowserLayer::onInfo(sender);
