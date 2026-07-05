@@ -3,7 +3,7 @@
 - Show information for levels appearing in three or two level lists.
   - <c-aaaaaa>*These levels are ignored by default to preserve the original mod experience.*</c>
 - Level sorting based on factors besides list frequency will now happen when using the cyan shortcut button on the level search menu.
-  - <c-aaaaaa>*List frequency __has been__ and will __always__ be a factor when pressing the "Show Levels" (viewing level results that comprise the incomplete level lists a level appears in).*</c>
+  - <c-aaaaaa>*List frequency __has been__ and will __always__ be a factor when pressing "Show Levels" (viewing search results of levels that comprise the incomplete level lists a level appears in).*</c>
 - Refactor some things here and there.
 ## v1.1.1
 - Display additional map pack/gauntlet information.
