@@ -455,6 +455,7 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 		if (manager->yeahDontEvenBother) {
 			FLAlertLayer* alert = FLAlertLayer::create("Yeah, about that...", "There's no data available to use right now. Try again later.", "I Understand");
 			Utils::makeUndraggable(alert);
+			alert->show();
 			return;
 		}
 
@@ -494,6 +495,7 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 		if (levelIDsJoined.empty()) {
 			FLAlertLayer* alert = FLAlertLayer::create("Yeah, about that...", "No levels were found. Fix your filters in the mod settings.", "I Understand");
 			Utils::makeUndraggable(alert);
+			alert->show();
 			return;
 		}
 
