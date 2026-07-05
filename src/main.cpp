@@ -457,7 +457,6 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 		int i = 0, total = 0;
 		std::vector<int> levelIDs {};
 		const std::unordered_map<intmax_t, UsefulLevel>& levelIDInfoMap = manager->levelIDInfoMap;
-		const std::unordered_map<intmax_t, NotSoUsefulLevel>& infrequentLevelsMap = manager->infrequentLevelsMap;
 		if (!manager->sortLevelIDsByNumberOfListsTheyAppearIn) {
 			for (const auto& [levelID, info] : levelIDInfoMap) {
 				if (!levelIDInfoMap.contains(levelID)) continue;
@@ -471,11 +470,13 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 			}
 			Utils::sortLevelIDsByListFrequencyAndOtherTiebreakers(levelIDs);
 		}
+
 		// NOPE. NEVER HAPPENING. THIS REQUIRES LOADING ~7K LEVEL CELLS AND I'M NOT RISKING THAT SHIT. FUCK THAT.
 		// would anyone even have enough RAM to scroll through that many levels anyway?
 		// maybe it'll be more manageable if i lock this behind "!manager->forciblyShowEverything" (disabled forciblyShowEverything setting)
 		// ...nevermind. keep as is for proof that it's technically possible
 		/*
+		const std::unordered_map<intmax_t, NotSoUsefulLevel>& infrequentLevelsMap = manager->infrequentLevelsMap;
 		if (!manager->forciblyShowEverything && i < MAX_LEVELS && !manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes && !infrequentLevelsMap.empty()) {
 			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearThrice);
 			POPULATE_USING_INFREQUENTS_FROM(manager->levelIDsThatAppearTwice);
