@@ -268,6 +268,10 @@ class $modify(MyPlayLayer, PlayLayer) {
 class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 	void onShortcutSettings(CCObject* sender) {
 		if (!sender || sender->getTag() != 20260704) return;
+
+		const Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother || manager->preventRecursion) return;
+
 		FLAlertLayer* alert = Utils::openSettings();
 		Utils::makeUndraggable(alert);
 	}
@@ -313,8 +317,8 @@ class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 			"Useful GD Levels",
 			difference > 0 && this->m_searchObject->m_searchType == SearchType::Type19 ? fmt::format(
 				"This is a list of {} useful level{} to complete\nas part of your level list diamond grinding journey.\n"
-				"{} level{} {} missing because of server-side\nlimitations beyond anyone's immediate control\n"
-				"(or because of your difficulty filter settings).",
+				"{} level{} {} not displayed because of server-side\nlimitations beyond anyone's immediate control\n"
+				"(or because of your various filters in the mod settings).",
 				displayedHits->getValue(), displayedHits->getValue() > 1 ? "s" : "", difference, difference != 1 ? "s" : "", difference != 1 ? "are" : "is"
 			) : fmt::format(
 				"This is a list of {} useful level{} to complete\nas part of your level list diamond grinding journey.\n"
@@ -527,7 +531,7 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 		const std::string& levelIDsJoined = fmt::format("{}", fmt::join(levelIDs.begin(), levelIDs.end(), ","));
 
 		if (levelIDsJoined.empty()) {
-			FLAlertLayer* alert = FLAlertLayer::create("Yeah, about that...", "No levels were found. Fix your filters in the mod settings.", "I Understand");
+			FLAlertLayer* alert = FLAlertLayer::create("Yeah, about that...", "No levels were found. Either you managed to complete every useful level possible, or you should fix your filters in the mod settings.\n\n<cl>- UsefulGDLevels</c>", "I Understand");
 			Utils::makeUndraggable(alert);
 			alert->show();
 			return;
