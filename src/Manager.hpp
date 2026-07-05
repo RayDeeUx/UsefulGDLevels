@@ -100,13 +100,14 @@ struct GauntletMapPackInfo {
 struct UsefulLevel {
 	intmax_t difficulty;
 	intmax_t starCount;
-	int length;
+	uint8_t length;
 	size_t numberOfLists;
 	std::vector<int> levelListIndicies;
 	GauntletMapPackInfo gauntletMapPackInfo {};
 };
 
 struct NotSoUsefulLevel {
+	uint8_t length = 7;
 	size_t numberOfLists;
 	std::vector<intmax_t> levelListIDs;
 	GauntletMapPackInfo gauntletMapPackInfo {};
@@ -232,6 +233,7 @@ public:
 
 	unsigned long long minFrequency = 0;
 
+	uint8_t maxLength = 0;
 	uint8_t maxDifficulty = 0;
 	uint8_t showShortcutOnSearchLayerType = 0;
 
@@ -309,6 +311,6 @@ public:
 		for (const auto& [length, unsignedInt] : Manager::get()->levelLengthToInteger) {
 			if (lengthString == length) return unsignedInt;
 		}
-		return 6;
+		return 7;
 	}
 };

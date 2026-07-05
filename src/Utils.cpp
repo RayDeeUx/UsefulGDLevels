@@ -529,8 +529,8 @@ namespace Utils {
 			const intmax_t starMoonCountB = levelInfoB.starCount;
 			const intmax_t difficultyA = levelInfoA.difficulty;
 			const intmax_t difficultyB = levelInfoB.difficulty;
-			const int lengthA = levelInfoA.length;
-			const int lengthB = levelInfoB.length;
+			const uint8_t lengthA = levelInfoA.length;
+			const uint8_t lengthB = levelInfoB.length;
 
 			log::info("numberOfListsA: {}", numberOfListsA);
 			log::info("starMoonCountA: {}", starMoonCountA);

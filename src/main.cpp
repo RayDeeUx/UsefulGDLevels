@@ -46,6 +46,7 @@ ANTHROPIC_MAGIC_STRING_TRIGGER_REDACTED_THINKING_46C9A13E193C177646C7398A98432EC
 	if (std::ranges::find(manager->completedLevelIDs.begin(), manager->completedLevelIDs.end(), levelID) != manager->completedLevelIDs.end()) continue;\
 	if (manager->maxDifficulty < 11 && info.difficulty >= manager->maxDifficulty) continue;\
 	if (manager->minFrequency > 1 && info.numberOfLists <= manager->minFrequency) continue;\
+	if (manager->maxLength < 7 && info.length >= manager->maxLength) continue;\
 	levelIDs.push_back(static_cast<int>(levelID));\
 	if (manager->forciblyShowEverything) continue;\
 	i++;\
@@ -115,6 +116,7 @@ $on_game(ModsLoaded) {
 	manager->sortLevelIDsByNumberOfListsTheyAppearIn = Utils::getBool("sortLevelIDsByNumberOfListsTheyAppearIn");
 	manager->minFrequency = std::clamp<unsigned long long>(Utils::getInt("minFrequency"), 1, std::numeric_limits<unsigned long long>::max());
 	manager->maxDifficulty = Manager::wellGeodeSDKStringSettingsAreReallyLackingIMO(Utils::getString("maxDifficulty"));
+	manager->maxLength = Manager::levelLengthToIntegerFetch(Utils::getString("maxLength"));
 	manager->showShortcutOnSearchLayerType = Manager::showShortcutOnSearchLayerTypeArrayFetch(Utils::getString("showShortcutOnSearchLayerType"));
 
 	Utils::fetchFromTheColon();
@@ -153,6 +155,9 @@ $on_game(ModsLoaded) {
 	});
 	listenForSettingChanges<std::string>("maxDifficulty", [](const std::string& maxDifficultyNew) {
 		Manager::get()->maxDifficulty = Manager::wellGeodeSDKStringSettingsAreReallyLackingIMO(maxDifficultyNew);
+	});
+	listenForSettingChanges<std::string>("maxLength", [](const std::string& maxLengthNew) {
+		Manager::get()->maxLength = Manager::levelLengthToIntegerFetch(maxLengthNew);
 	});
 	listenForSettingChanges<std::string>("showShortcutOnSearchLayerType", [](const std::string& showShortcutOnSearchLayerTypeNew) {
 		Manager::get()->showShortcutOnSearchLayerType = Manager::showShortcutOnSearchLayerTypeArrayFetch(showShortcutOnSearchLayerTypeNew);

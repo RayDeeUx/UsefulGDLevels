@@ -55,7 +55,7 @@
 		},
 		"maxDifficulty": {
 			"name": "Maximum Level Difficulty (Exclusive)",
-			"description": "For people who are allergic to Extreme Demons and such.\n\n\"Exclusive\" means that levels at or above the difficulty you set in this setting will not be shown when searching for useful levels.",
+			"description": "For people who are allergic to Extreme Demons and such.\n\n\"Exclusive\" means that levels at or above the difficulty you set in this setting will not be shown when viewing useful levels.",
 			"type": "string",
 			"default": "None (Disabled)",
 			"one-of": [
@@ -67,10 +67,22 @@
 		},
 		"minFrequency": {
 			"name": "Minimum Level Frequency (Exclusive)",
-			"description": "For people who are allergic to levels that only appear four times and such.\n\n\"Exclusive\" means that levels at or below the difficulty you set in this setting will not be shown when searching for useful levels.",
+			"description": "For people who are allergic to levels that only appear four times and such.\n\n\"Exclusive\" means that levels at or below the level list frequency you set in this setting will not be shown when viewing useful levels.",
 			"type": "int",
 			"default": 1,
 			"min": 1,
+			"enable-if": "enabled"
+		},
+		"maxLength": {
+			"name": "Maximum Level Length (Exclusive)",
+			"description": "For people who are allergic to XL levels and Platformer levels and such.\n\n\"Exclusive\" means that levels at or above the length you set in this setting will not be shown when viewing useful levels.",
+			"type": "string",
+			"default": "None (Disabled)",
+			"one-of": [
+				"None (Disabled)",
+				"Tiny", "Short", "Medium",
+				"Long", "XL", "Platformer"
+			],
 			"enable-if": "enabled"
 		},
 		"filterCompletedWhenViewingLevelsThatComposeTheLists": {
