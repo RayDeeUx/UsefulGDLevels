@@ -271,6 +271,7 @@ public:
 		if (CCScene::get() && GameManager::get() && CCScene::get()->getChildByType<MenuLayer>(0) && GameManager::get()->m_menuLayer && CCScene::get()->getChildByType<MenuLayer>(0) == GameManager::get()->m_menuLayer) {
 			FLAlertLayer* alert = FLAlertLayer::create("Something went wrong!", reason.data(), "I Understand");
 			alert->setUserFlag("undefined0.draggable-popups/undraggable-popup", true);
+			alert->setUserFlag("chs000.customizepopupanimation/dont-animate", true);
 			alert->m_scene = CCScene::get()->getChildByType<MenuLayer>(0);
 			alert->m_noElasticity = true;
 			alert->show();
