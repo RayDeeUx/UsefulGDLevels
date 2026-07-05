@@ -270,15 +270,13 @@ class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 		if (!sender || sender->getTag() != 20260704) return;
 		FLAlertLayer* alert = Utils::openSettings();
 		Utils::makeUndraggable(alert);
-		alert->show();
 	}
 	bool init(GJSearchObject* gjso) {
 		if (!LevelBrowserLayer::init(gjso)) return false;
 
 		const Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother || manager->preventRecursion) return true;
-		if (!this->getUserFlag("useful-gd-lists-mode"_spr)) return true;
-		if (!this->getUserObject("actual-hits"_spr) || !this->getUserObject("displayed-hits"_spr)) return true;
+		if (!gjso->getUserFlag("useful-gd-lists-mode"_spr)) return true;
 
 		CCNode* infoMenu = this->getChildByID("info-menu");
 		if (!infoMenu) return true;
@@ -537,6 +535,8 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 
 		CCScene* scene = CCScene::create();
 		GJSearchObject* gjso = GJSearchObject::create(manager->forciblyShowEverything ? SearchType::MapPackOnClick : SearchType::Type19, levelIDsJoined);
+
+		gjso->setUserFlag("useful-gd-lists-mode"_spr, true);
 		LevelBrowserLayer* lbl = LevelBrowserLayer::create(gjso);
 
 		gjso->m_searchMode = 0;
