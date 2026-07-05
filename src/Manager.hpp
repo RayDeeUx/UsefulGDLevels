@@ -216,6 +216,7 @@ public:
 	bool track = false;
 	bool preventRecursion = false;
 
+	bool sortLevelIDsByNumberOfListsTheyAppearInByForce = false;
 	bool busyCalculatingLevelIDsThatAppearThreeOrFewerTimes = false;
 
 	bool enabled = false;

@@ -550,7 +550,10 @@ namespace Utils {
 			log::info("difficultyA < difficultyB: {}", difficultyA < difficultyB);
 			log::info("a < b: {}", a < b);
 
-			if (numberOfListsA != numberOfListsB) return numberOfListsA > numberOfListsB;
+			if (managerLambda->sortLevelIDsByNumberOfListsTheyAppearInByForce || managerLambda->sortLevelIDsByNumberOfListsTheyAppearIn) {
+				if (numberOfListsA != numberOfListsB) return numberOfListsA > numberOfListsB;
+			}
+
 			if (lengthA != lengthB) return lengthA < lengthB;
 			if (starMoonCountA != starMoonCountB) return starMoonCountA < starMoonCountB;
 			if (difficultyA != difficultyB) return difficultyA < difficultyB;
@@ -937,7 +940,9 @@ namespace Utils {
 			}
 		}
 
-		if (manager->sortLevelIDsByNumberOfListsTheyAppearIn) Utils::sortLevelIDsByListFrequencyAndOtherTiebreakers(levelIDs);
+		manager->sortLevelIDsByNumberOfListsTheyAppearInByForce = true;
+		Utils::sortLevelIDsByListFrequencyAndOtherTiebreakers(levelIDs);
+		manager->sortLevelIDsByNumberOfListsTheyAppearInByForce = false;
 
 		const std::string& levelIDsJoined = fmt::format("{}", fmt::join(levelIDs.begin(), levelIDs.end(), ","));CCScene* scene = CCScene::create();
 

@@ -468,8 +468,9 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 				const UsefulLevel& info = levelIDInfoMap.at(levelID);
 				DO_SOMETHING_WITH_THE(levelID);
 			}
-			Utils::sortLevelIDsByListFrequencyAndOtherTiebreakers(levelIDs);
 		}
+
+		Utils::sortLevelIDsByListFrequencyAndOtherTiebreakers(levelIDs);
 
 		// NOPE. NEVER HAPPENING. THIS REQUIRES LOADING ~7K LEVEL CELLS AND I'M NOT RISKING THAT SHIT. FUCK THAT.
 		// would anyone even have enough RAM to scroll through that many levels anyway?

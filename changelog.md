@@ -2,6 +2,7 @@
 ## v1.2.0
 - Show information for levels appearing in three or two level lists.
   - <c-aaaaaa>*These levels are ignored by default to preserve the original mod experience.*</c>
+- 
 - Refactor some things here and there.
 ## v1.1.1
 - Display additional map pack/gauntlet information.
