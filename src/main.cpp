@@ -334,9 +334,13 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 		const int levelID = level->m_levelID.value();
 
 		if (!levelIDInfoMap.contains(levelID)) {
-			if (!manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes && infrequent.contains(levelID) && infrequent.at(levelID).numberOfLists > 1) {
-				MyLevelInfoLayer::addButtonBasedOnNumberOfLists(infrequent.at(levelID).numberOfLists);
-			}
+			if (manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return true;
+			if (!infrequent.contains(levelID)) return true;
+
+			const int numLists = infrequent.at(levelID).numberOfLists;
+			if (numLists < 2) return true;
+			MyLevelInfoLayer::addButtonBasedOnNumberOfLists(numLists);
+
 			return true;
 		}
 
@@ -363,7 +367,7 @@ class $modify(MyLevelCell, LevelCell) {
 		if (manager->notBisexualAtAll || !manager->enabled || !sender || sender->getTag() != 20260627 || manager->yeahDontEvenBother || manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
 		Utils::showUselessLevelInfo(this->m_level);
 	}
-	void addButtonBasedOnListFrequencyCount(const int numberOfLists) {
+	void addButtonBasedOnNumberOfLists(const int numberOfLists) {
 		const Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled || !manager->addButtonToLevelCells || (manager->ignoreCompactViewCells && this->m_compactView) || !this->m_level || this->m_level->m_levelType == GJLevelType::Editor || this->m_level->m_levelType == GJLevelType::Main || !this->m_mainMenu || manager->yeahDontEvenBother) return;
 		if (numberOfLists < 4 && manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
@@ -388,13 +392,17 @@ class $modify(MyLevelCell, LevelCell) {
 		const int levelID = level->m_levelID.value();
 
 		if (!levelIDInfoMap.contains(levelID)) {
-			if (!manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes && infrequent.contains(levelID) && infrequent.at(levelID).numberOfLists > 1) {
-				MyLevelCell::addButtonBasedOnListFrequencyCount(infrequent.at(levelID).numberOfLists);
-			}
+			if (manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
+			if (!infrequent.contains(levelID)) return;
+
+			const int numLists = infrequent.at(levelID).numberOfLists;
+			if (numLists < 2) return;
+			MyLevelCell::addButtonBasedOnNumberOfLists(numLists);
+
 			return;
 		}
 
-		MyLevelCell::addButtonBasedOnListFrequencyCount(levelIDInfoMap.at(levelID).numberOfLists);
+		MyLevelCell::addButtonBasedOnNumberOfLists(levelIDInfoMap.at(levelID).numberOfLists);
 	}
 };
 
