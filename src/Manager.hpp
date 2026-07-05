@@ -222,6 +222,7 @@ public:
 	bool openAsLevelLists = false;
 	bool addButtonToLevelCells = false;
 	bool ignoreCompactViewCells = false;
+	bool ignoreInfrequentLevels = false;
 	bool sortListIDsByNumberOfListsTheyAppearIn = false;
 	bool sortLevelIDsByNumberOfListsTheyAppearIn = false;
 	bool filterCompletedWhenViewingLevelsThatComposeTheLists = false;

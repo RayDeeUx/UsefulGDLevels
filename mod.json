@@ -8,7 +8,7 @@
 	},
 	"id": "raydeeux.usefulgdlevels",
 	"name": "UsefulGDLevels",
-	"version": "v1.1.1",
+	"version": "v1.2.0",
 	"developer": "RayDeeUx",
 	"description": "Colon's Useful GD Levels site, but integrated into GD.",
 	"repository": "https://codeberg.org/RayDeeUx/UsefulGDLevels",
@@ -25,8 +25,15 @@
 			"default": true
 		},
 		"shortcut-level-cells-header": {
-			"name": "\"Useful\" Level Information Button",
+			"name": "\"Useful\" Level Information Shortcut Button Placement",
 			"type": "title"
+		},
+		"ignoreInfrequentLevels": {
+			"name": "Ignore Infrequent Levels",
+			"description": "Don't show the shortcut button for levels that only appear in one, two or three level lists.\n\n<c-aaaaaa>*Enabled by default to preserve the original purpose of the mod.*</c>",
+			"type": "bool",
+			"default": true,
+			"enable-if": "enabled"
 		},
 		"addButtonToLevelCells": {
 			"name": "Add Button To Level Cells",
@@ -42,8 +49,8 @@
 			"default": false,
 			"enable-if": "enabled && addButtonToLevelCells"
 		},
-		"misc-header": {
-			"name": "Misc. Settings",
+		"filters-and-sorts-header": {
+			"name": "Filters, Sorts, and All That Jazz (or, \"RayDeeUx can't write good level filtering criteria or UI, so these options are here instead; cry about it\")",
 			"type": "title"
 		},
 		"maxDifficulty": {
@@ -58,13 +65,6 @@
 			],
 			"enable-if": "enabled"
 		},
-		"openAsLevelLists": {
-			"name": "\"Go To Lists\" Shows Level Lists Instead Of Individual Levels",
-			"description": "When pressing \"Go To Lists\" for levels whose lists you haven't fully completed (renamed to \"Show Levels\" if this setting is enabled), show the list of level lists instead of showing the individual levels from those lists.",
-			"type": "bool",
-			"default": true,
-			"enable-if": "enabled"
-		},
 		"filterCompletedWhenViewingLevelsThatComposeTheLists": {
 			"name": "Hide Completed Levels When Showing Individual Levels From Level Lists",
 			"description": "When pressing \"Show Levels\" to view levels from lists you haven't fully completed hide <c-ff0000>***__(MOST)__***</c> levels you've already completed.",
@@ -74,16 +74,27 @@
 		},
 		"sortLevelIDsByNumberOfListsTheyAppearIn": {
 			"name": "Sort Levels By Level List Frequency",
-			"description": "Sort levels by level list frequency in descending order (10, 9, 8, 7, etc...).",
+			"description": "Sort levels by level list frequency in descending order (10, 9, 8, 7, etc...).\n\n<c-aaaaaa>*Note that tiebreakers are applied in various scenarios.*</c>",
 			"type": "bool",
 			"default": false,
 			"enable-if": "enabled"
 		},
 		"sortListIDsByNumberOfListsTheyAppearIn": {
 			"name": "Sort Level Lists By Progress to Completion",
-			"description": "Sort level lists by progress to completion based on percentage in descending order (10, 9, 8, 7, etc...).",
+			"description": "Sort level lists by progress to completion based on percentage in descending order (10, 9, 8, 7, etc...).\n\n<c-aaaaaa>*Note that tiebreakers are applied in various scenarios.*</c>",
 			"type": "bool",
 			"default": false,
+			"enable-if": "enabled"
+		},
+		"misc-header": {
+			"name": "Misc. Settings",
+			"type": "title"
+		},
+		"openAsLevelLists": {
+			"name": "\"Go To Lists\" Shows Level Lists Instead Of Individual Levels",
+			"description": "When pressing \"Go To Lists\" for levels whose lists you haven't fully completed (renamed to \"Show Levels\" if this setting is enabled), show the list of level lists instead of showing the individual levels from those lists.",
+			"type": "bool",
+			"default": true,
 			"enable-if": "enabled"
 		},
 		"showShortcutOnSearchLayerType": {

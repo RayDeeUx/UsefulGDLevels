@@ -107,6 +107,7 @@ $on_game(ModsLoaded) {
 	manager->logging = Utils::getBool("logging");
 	manager->addButtonToLevelCells = Utils::getBool("addButtonToLevelCells");
 	manager->ignoreCompactViewCells = Utils::getBool("ignoreCompactViewCells");
+	manager->ignoreInfrequentLevels = Utils::getBool("ignoreInfrequentLevels");
 	manager->openAsLevelLists = Utils::getBool("openAsLevelLists");
 	manager->filterCompletedWhenViewingLevelsThatComposeTheLists = Utils::getBool("filterCompletedWhenViewingLevelsThatComposeTheLists");
 	manager->sortListIDsByNumberOfListsTheyAppearIn = Utils::getBool("sortListIDsByNumberOfListsTheyAppearIn");
@@ -120,7 +121,6 @@ $on_game(ModsLoaded) {
 	listenForSettingChanges<bool>("enabled", [](const bool enabledNew) {
 		Manager::get()->enabled = enabledNew;
 	});
-
 	listenForSettingChanges<bool>("logging", [](const bool loggingNew) {
 		Manager::get()->logging = loggingNew;
 		Mod::get()->setLoggingEnabled(loggingNew);
@@ -130,6 +130,9 @@ $on_game(ModsLoaded) {
 	});
 	listenForSettingChanges<bool>("ignoreCompactViewCells", [](const bool ignoreCompactViewCellsNew) {
 		Manager::get()->ignoreCompactViewCells = ignoreCompactViewCellsNew;
+	});
+	listenForSettingChanges<bool>("ignoreInfrequentLevels", [](const bool ignoreInfrequentLevelsNew) {
+		Manager::get()->ignoreInfrequentLevels = ignoreInfrequentLevelsNew;
 	});
 	listenForSettingChanges<bool>("openAsLevelLists", [](const bool openAsLevelListsNew) {
 		Manager::get()->openAsLevelLists = openAsLevelListsNew;
@@ -295,13 +298,13 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 	}
 	void onUselessLists(CCObject* sender) {
 		const Manager* manager = Manager::get();
-		if (manager->notBisexualAtAll || !manager->enabled || !sender || sender->getTag() != 20260627 || manager->yeahDontEvenBother || manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
+		if (manager->notBisexualAtAll || !manager->enabled || manager->ignoreInfrequentLevels || !sender || sender->getTag() != 20260627 || manager->yeahDontEvenBother || manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
 		Utils::showUselessLevelInfo(this->m_level);
 	}
 	void addButtonBasedOnNumberOfLists(const int numberOfLists) {
 		const Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled || !manager->addButtonToLevelCells || !this->m_level || this->m_level->m_levelType == GJLevelType::Editor || this->m_level->m_levelType == GJLevelType::Main || manager->yeahDontEvenBother) return;
-		if (numberOfLists < 4 && manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
+		if (numberOfLists < 4 && (manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes || manager->ignoreInfrequentLevels)) return;
 
 		CCNode* leftSideMenu = this->getChildByID("left-side-menu");
 		if (!leftSideMenu) return;
@@ -335,6 +338,7 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 
 		if (!levelIDInfoMap.contains(levelID)) {
 			if (manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return true;
+			if (manager->ignoreInfrequentLevels) return true;
 			if (!infrequent.contains(levelID)) return true;
 
 			const int numLists = infrequent.at(levelID).numberOfLists;
@@ -364,13 +368,13 @@ class $modify(MyLevelCell, LevelCell) {
 	}
 	void onUselessLists(CCObject* sender) {
 		const Manager* manager = Manager::get();
-		if (manager->notBisexualAtAll || !manager->enabled || !sender || sender->getTag() != 20260627 || manager->yeahDontEvenBother || manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
+		if (manager->notBisexualAtAll || !manager->enabled || manager->ignoreInfrequentLevels || !sender || sender->getTag() != 20260627 || manager->yeahDontEvenBother || manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
 		Utils::showUselessLevelInfo(this->m_level);
 	}
 	void addButtonBasedOnNumberOfLists(const int numberOfLists) {
 		const Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled || !manager->addButtonToLevelCells || (manager->ignoreCompactViewCells && this->m_compactView) || !this->m_level || this->m_level->m_levelType == GJLevelType::Editor || this->m_level->m_levelType == GJLevelType::Main || !this->m_mainMenu || manager->yeahDontEvenBother) return;
-		if (numberOfLists < 4 && manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
+		if (numberOfLists < 4 && (manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes || manager->ignoreInfrequentLevels)) return;
 
 		CCLabelBMFont* tempLabel = CCLabelBMFont::create(fmt::format("{} list{}", numberOfLists, numberOfLists != 1 ? "s" : "").c_str(), "bigFont.fnt");
 		tempLabel->setScale(.25f);
@@ -393,6 +397,7 @@ class $modify(MyLevelCell, LevelCell) {
 
 		if (!levelIDInfoMap.contains(levelID)) {
 			if (manager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes) return;
+			if (manager->ignoreInfrequentLevels) return;
 			if (!infrequent.contains(levelID)) return;
 
 			const int numLists = infrequent.at(levelID).numberOfLists;
