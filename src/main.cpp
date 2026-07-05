@@ -149,7 +149,7 @@ $on_game(ModsLoaded) {
 		Manager::get()->sortLevelIDsByNumberOfListsTheyAppearIn = sortLevelIDsByNumberOfListsTheyAppearInNew;
 	});
 	listenForSettingChanges<int>("minFrequency", [](const int minFrequencyNew) {
-		Manager::get()->minFrequency = std::clamp<int>(minFrequencyNew, 1, std::numeric_limits<unsigned long long>::max());
+		Manager::get()->minFrequency = std::clamp<unsigned long long>(minFrequencyNew, 1, std::numeric_limits<unsigned long long>::max());
 	});
 	listenForSettingChanges<std::string>("maxDifficulty", [](const std::string& maxDifficultyNew) {
 		Manager::get()->maxDifficulty = Manager::wellGeodeSDKStringSettingsAreReallyLackingIMO(maxDifficultyNew);
