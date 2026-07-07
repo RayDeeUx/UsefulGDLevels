@@ -231,6 +231,7 @@ namespace Utils {
 		if (!manager->levelIDsThatAppearThrice.empty()) manager->levelIDsThatAppearThrice.clear();
 		if (!manager->completedGauntletLvls.empty()) manager->completedGauntletLvls.clear();
 		if (!manager->completedMapPackLvls.empty()) manager->completedMapPackLvls.clear();
+		if (!manager->infrequentLevelsMap.empty()) manager->infrequentLevelsMap.clear();
 		if (!manager->completedLevelIDs.empty()) manager->completedLevelIDs.clear();
 		if (!manager->completedListIDs.empty()) manager->completedListIDs.clear();
 		if (!manager->levelIDInfoMap.empty()) manager->levelIDInfoMap.clear();
@@ -506,6 +507,7 @@ namespace Utils {
 			log::info("once: {}", once.size());
 			log::info("twice: {}", twice.size());
 			log::info("thrice: {}", thrice.size());
+			log::info("infrequent: {}", infrequent.size());
 			threadedManager->busyCalculatingLevelIDsThatAppearThreeOrFewerTimes = false;
 		}).detach();
 	}
