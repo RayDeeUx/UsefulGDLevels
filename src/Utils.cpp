@@ -738,8 +738,7 @@ namespace Utils {
 			);
 		}
 
-		info->setUserFlag("undefined0.draggable-popups/undraggable-popup", true);
-		info->m_noElasticity = true;
+		Utils::makeUndraggable(info);
 		info->show();
 	}
 
