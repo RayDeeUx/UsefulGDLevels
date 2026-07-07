@@ -294,7 +294,7 @@ class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 			alert->m_mainLayer->addChild(scrollBarPlease);
 		}
 
-		Utils::makeUndraggable(alert);
+		if (alert) Utils::makeUndraggable(alert);
 	}
 	bool init(GJSearchObject* gjso) {
 		if (!LevelBrowserLayer::init(gjso)) return false;
@@ -383,7 +383,7 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 
 		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(MyLevelInfoLayer::onUsefulLevels));
 		btn->setTag(20260628);
-		btn->setID("useful-levels-button"_spr);
+		btn->setID(numberOfLists < 4 ? "useless-levels-button"_spr : "useful-levels-button"_spr);
 
 		leftSideMenu->addChild(btn);
 		leftSideMenu->updateLayout();
@@ -446,6 +446,7 @@ class $modify(MyLevelCell, LevelCell) {
 		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(tempLabel, this, numberOfLists > 3 ? menu_selector(MyLevelCell::onUsefulLists) : menu_selector(MyLevelCell::onUselessLists));
 		btn->setTag(20260627);
 		btn->setPosition({10.f, this->m_compactView ? -115.f : -75.f});
+		btn->setID(numberOfLists < 4 ? "useless-levels-button"_spr : "useful-levels-button"_spr);
 
 		this->m_mainMenu->addChild(btn);
 	}
