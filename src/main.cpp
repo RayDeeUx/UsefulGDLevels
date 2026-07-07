@@ -275,7 +275,13 @@ class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 		FLAlertLayer* alert = Utils::openSettings();
 
 		if (alert->m_mainLayer) {
-			if (CCLabelBMFont* title = alert->m_mainLayer->getChildByType<CCLabelBMFont>(-1)) title->setPositionY(title->getPositionY() + 10.f);
+			constexpr float timer = 15.f;
+			if (CCLabelBMFont* title = alert->m_mainLayer->getChildByType<CCLabelBMFont>(-1)) {
+				const float origPosX = title->getPositionX();
+				const float origPosY = title->getPositionY();
+				title->setPositionY(origPosY + 10.f);
+				title->runAction(CCSequence::create(CCDelayTime::create(timer), CCMoveTo::create(0.f, {origPosX, origPosY}), CCRemoveSelf::create(), nullptr));
+			}
 			CCLabelBMFont* scrollBarPlease = CCLabelBMFont::create("PLEASE CLICK AND DRAG THE SCROLLBAR TO SCROLL!!!", "chatFont.fnt");
 			scrollBarPlease->setScale(.85f);
 			scrollBarPlease->runAction(CCRepeatForever::create(CCSequence::create(CCScaleTo::create(0.f, 1.5f * .85f), CCEaseExponentialOut::create(CCScaleTo::create(1.f, 1.f * .85f)), nullptr)));
@@ -284,6 +290,7 @@ class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 			scrollBarPlease->runAction(CCRepeatForever::create(CCSkewTo::create(0.f, 0, 0)));
 			scrollBarPlease->runAction(CCRepeatForever::create(CCFadeTo::create(0.f, 255)));
 			scrollBarPlease->runAction(CCRepeatForever::create(CCRotateTo::create(0.f, 0)));
+			scrollBarPlease->runAction(CCSequence::create(CCDelayTime::create(timer), CCRemoveSelf::create(), nullptr));
 			alert->m_mainLayer->addChild(scrollBarPlease);
 		}
 
