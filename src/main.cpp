@@ -280,7 +280,7 @@ class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 				const float origPosX = title->getPositionX();
 				const float origPosY = title->getPositionY();
 				title->setPositionY(origPosY + 10.f);
-				title->runAction(CCSequence::create(CCDelayTime::create(timer), CCMoveTo::create(0.f, {origPosX, origPosY}), CCRemoveSelf::create(), nullptr));
+				title->runAction(CCSequence::create(CCDelayTime::create(timer), CCMoveTo::create(0.f, {origPosX, origPosY}), nullptr));
 			}
 			CCLabelBMFont* scrollBarPlease = CCLabelBMFont::create("PLEASE CLICK AND DRAG THE SCROLLBAR TO SCROLL!!!", "chatFont.fnt");
 			scrollBarPlease->setScale(.85f);
