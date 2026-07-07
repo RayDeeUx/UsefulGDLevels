@@ -254,12 +254,12 @@ class $modify(MyPlayLayer, PlayLayer) {
 		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return;
 		if (m_isTestMode || m_isPracticeMode || !m_level || m_level->m_levelType == GJLevelType::Editor || m_level->m_levelType == GJLevelType::Main || m_level->m_normalPercent.value() < 100 || m_level->m_levelID.value() < 128) return;
 		const int levelID = m_level->m_levelID.value();
-		std::vector<intmax_t>& completed = manager->completedLevelIDs;
-		if (std::ranges::find(completed.begin(), completed.end(), levelID) == completed.end()) completed.push_back(levelID);
 		if (m_level->m_gauntletLevel || m_level->m_gauntletLevel2) {
 			std::vector<int>& gauntlets = manager->completedGauntletLvls;
-			if (std::ranges::find(gauntlets.begin(), gauntlets.end(), levelID) != gauntlets.end()) return;
-			gauntlets.push_back(levelID);
+			if (std::ranges::find(gauntlets.begin(), gauntlets.end(), levelID) == gauntlets.end()) gauntlets.push_back(levelID);
+		} else {
+			std::vector<intmax_t>& completed = manager->completedLevelIDs;
+			if (std::ranges::find(completed.begin(), completed.end(), levelID) == completed.end()) completed.push_back(levelID);
 		}
 	}
 };
