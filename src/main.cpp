@@ -276,7 +276,7 @@ class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 
 		if (alert->m_mainLayer) {
 			constexpr float timer = 25.f;
-			if (CCLabelBMFont* title = alert->m_mainLayer->getChildByType<CCLabelBMFont>(-1); title && title->getFntFile() == "goldFont.fnt") {
+			if (CCLabelBMFont* title = alert->m_mainLayer->getChildByType<CCLabelBMFont>(-1); title && static_cast<std::string>(title->getFntFile()) == "goldFont.fnt") {
 				const float origPosX = title->getPositionX();
 				const float origPosY = title->getPositionY();
 				title->setPositionY(origPosY + 8.f);
