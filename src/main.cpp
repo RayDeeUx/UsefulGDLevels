@@ -275,7 +275,7 @@ class $modify(MyLevelBrowserLayer, LevelBrowserLayer) {
 		FLAlertLayer* alert = Utils::openSettings();
 
 		if (alert->m_mainLayer) {
-			constexpr float timer = 15.f;
+			constexpr float timer = 25.f;
 			if (CCLabelBMFont* title = alert->m_mainLayer->getChildByType<CCLabelBMFont>(-1)) {
 				const float origPosX = title->getPositionX();
 				const float origPosY = title->getPositionY();
