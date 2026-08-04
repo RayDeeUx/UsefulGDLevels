@@ -227,7 +227,7 @@ public:
 	bool addButtonToLevelCells = false;
 	bool ignoreCompactViewCells = false;
 	bool ignoreInfrequentLevels = false;
-	bool sortListIDsByNumberOfListsTheyAppearIn = false;
+	bool sortListIDsByNumberOfListsTheyAppearIn = false; // ACTUAL PURPOSE: sortListIDsByProgressToCompletion
 	bool sortLevelIDsByNumberOfListsTheyAppearIn = false;
 	bool filterCompletedWhenViewingLevelsThatComposeTheLists = false;
 

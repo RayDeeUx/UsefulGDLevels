@@ -856,7 +856,7 @@ namespace Utils {
 		GJSearchObject* gjsoTemp = GJSearchObject::create(static_cast<SearchType>(651212));
 		gjsoTemp->m_searchMode = 1;
 
-		auto& seenInTheseLists = manager->seenInTheseLists;
+		std::vector<Ref<GJLevelList>>& seenInTheseLists = manager->seenInTheseLists;
 
 		if (manager->sortListIDsByNumberOfListsTheyAppearIn) {
 			std::sort(seenInTheseLists.begin(), seenInTheseLists.end(), [](geode::Ref<GJLevelList>& a, geode::Ref<GJLevelList>& b) {
