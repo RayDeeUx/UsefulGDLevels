@@ -214,6 +214,8 @@ public:
 	bool notBisexualAtAll = false;
 	bool flaggedForBeingNotBisexualAtAll = false;
 
+	bool sortedTheListIDsByNumberOfLevelsBeforeDiamondCompletion = false;
+
 	bool track = false;
 	bool preventRecursion = false;
 
@@ -250,6 +252,7 @@ public:
 	std::vector<int> completedGauntletLvls = {};
 	std::vector<int> completedMapPackLvls = {};
 
+	std::vector<int> sqwirexWantedToSortListIDsByNumberOfLevelsBeforeDiamondCompletion {};
 	std::vector<std::pair<int, size_t>> colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn {};
 
 	std::vector<geode::Ref<GJLevelList>> seenInTheseLists {};

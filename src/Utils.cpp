@@ -225,6 +225,7 @@ namespace Utils {
 		manager->date = -1;
 		manager->mapPackCutoffIndex = 0;
 		manager->yeahDontEvenBother = false;
+		manager->sortedTheListIDsByNumberOfLevelsBeforeDiamondCompletion = false;
 		if (!manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.empty()) manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.clear();
 		if (!manager->levelIDsThatAppearOnce.empty()) manager->levelIDsThatAppearOnce.clear();
 		if (!manager->levelIDsThatAppearTwice.empty()) manager->levelIDsThatAppearTwice.clear();
@@ -973,6 +974,52 @@ namespace Utils {
 		CCDirector::get()->pushScene(CCTransitionFade::create(.5f, scene));
 	}
 
+	void sortListIDsByLevelsBeforeCompletion() {
+		Manager* manager = Manager::get();
+		if (manager->sortedTheListIDsByNumberOfLevelsBeforeDiamondCompletion) return;
+		std::sort(manager->sqwirexWantedToSortListIDsByNumberOfLevelsBeforeDiamondCompletion.begin(), manager->sqwirexWantedToSortListIDsByNumberOfLevelsBeforeDiamondCompletion.end(), [levelLists = manager->levelLists](const int& a, const int& b) {
+			const bool containsA = levelLists.contains(a);
+			const bool containsB = levelLists.contains(b);
+			if (!containsA && !containsB) return false;
+			if (!containsA) return false;
+			if (!containsB) return true;
+
+			GJLevelList* levelListA = levelLists.at(a).data();
+			GJLevelList* levelListB = levelLists.at(b).data();
+			if (!levelListA && !levelListB) return false;
+			if (!levelListA) return false;
+			if (!levelListB) return true;
+
+			const bool levelListAIDGreaterThanLevelListBID = levelListA->m_listID > levelListB->m_listID;
+
+			GameStatsManager* gsm = GameStatsManager::get();
+			const bool claimedLevelListA = gsm->hasClaimedListReward(levelListA);
+			const bool claimedLevelListB = gsm->hasClaimedListReward(levelListB);
+			if (claimedLevelListA && claimedLevelListB) return levelListAIDGreaterThanLevelListBID;
+			if (claimedLevelListA) return false;
+			if (claimedLevelListB) return true;
+
+			const int completedLevelsInLevelListA = levelListA->completedLevels();
+			const int completedLevelsInLevelListB = levelListB->completedLevels();
+
+			const bool completedLevelListA = completedLevelsInLevelListA > levelListA->m_levelsToClaim;
+			const bool completedLevelListB = completedLevelsInLevelListB > levelListB->m_levelsToClaim;
+
+			if (completedLevelListA && completedLevelListB) return levelListAIDGreaterThanLevelListBID;
+			if (completedLevelListA) return false;
+			if (completedLevelListB) return true;
+
+
+			const bool levelListABeEmpty = levelListA->m_levels.size() < 1;
+			const bool levelListBBeEmpty = levelListB->m_levels.size() < 1;
+			if (levelListABeEmpty && levelListBBeEmpty) return levelListAIDGreaterThanLevelListBID;
+			if (levelListABeEmpty) return false;
+			if (levelListBBeEmpty) return true;
+
+			return levelListA->m_levels.size() - completedLevelsInLevelListA < levelListB->m_levels.size() - completedLevelsInLevelListB;
+		});
+		manager->sortedTheListIDsByNumberOfLevelsBeforeDiamondCompletion = true;
+	}
 
 	void removeRefreshButtonAndBetterInfoStarButton(LevelBrowserLayer* lbl) {
 		if (!lbl) return;

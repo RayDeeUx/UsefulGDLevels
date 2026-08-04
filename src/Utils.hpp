@@ -78,5 +78,7 @@ namespace Utils {
 	void showTheLists();
 	void showTheLevelsInsideTheLists();
 
+	void sortListIDsByLevelsBeforeCompletion();
+
 	void removeRefreshButtonAndBetterInfoStarButton(LevelBrowserLayer* lbl);
 }
