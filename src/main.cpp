@@ -118,6 +118,7 @@ $on_game(ModsLoaded) {
 	manager->maxDifficulty = Manager::wellGeodeSDKStringSettingsAreReallyLackingIMO(Utils::getString("maxDifficulty"));
 	manager->maxLength = Manager::levelLengthToIntegerFetch(Utils::getString("maxLength"));
 	manager->showShortcutOnSearchLayerType = Manager::showShortcutOnSearchLayerTypeArrayFetch(Utils::getString("showShortcutOnSearchLayerType"));
+	manager->showLevelListProgressionShortcutOnSearchLayerType = Manager::showShortcutOnSearchLayerTypeArrayFetch(Utils::getString("showLevelListProgressionShortcutOnSearchLayerType"));
 
 	Utils::fetchFromTheColon();
 	Mod::get()->setLoggingEnabled(manager->logging);
@@ -161,6 +162,9 @@ $on_game(ModsLoaded) {
 	});
 	listenForSettingChanges<std::string>("showShortcutOnSearchLayerType", [](const std::string& showShortcutOnSearchLayerTypeNew) {
 		Manager::get()->showShortcutOnSearchLayerType = Manager::showShortcutOnSearchLayerTypeArrayFetch(showShortcutOnSearchLayerTypeNew);
+	});
+	listenForSettingChanges<std::string>("showLevelListProgressionShortcutOnSearchLayerType", [](const std::string& showLevelListProgressionShortcutOnSearchLayerTypeNew) {
+		Manager::get()->showLevelListProgressionShortcutOnSearchLayerType = Manager::showShortcutOnSearchLayerTypeArrayFetch(showLevelListProgressionShortcutOnSearchLayerTypeNew);
 	});
 	listenForSettingChanges<bool>("forciblyShowEverything", [](const bool forciblyShowEverythingNew) {
 		Manager* managerLambda = Manager::get();
@@ -239,9 +243,11 @@ class $modify(MyGJLevelList, GJLevelList) {
 			}
 		}
 		*/
+		std::vector<int>& sqwirex = manager->sqwirexWantedToSortListIDsByNumberOfLevelsBeforeDiamondCompletion;
 		std::unordered_map<int, Ref<GJLevelList>>& lists = manager->levelLists;
 		if (lists.contains(ret->m_listID)) lists.erase(ret->m_listID);
 		lists[ret->m_listID] = geode::Ref<GJLevelList>(ret);
+		if (!std::ranges::find(sqwirex.begin(), sqwirex.end(), ret->m_listID)) sqwirex.push_back(ret->m_listID);
 		return ret;
 	}
 };

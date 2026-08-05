@@ -119,7 +119,20 @@
 		},
 		"showShortcutOnSearchLayerType": {
 			"name": "Show Useful Levels Shortcut On...",
-			"description": "Choose the type of search layer you want to show the shortcut button on.",
+			"description": "Choose the type of search layer you want to show the shortcut button for showing \"useful\" levels.",
+			"type": "string",
+			"default": "Both Search Layers",
+			"one-of": [
+				"Both Search Layers",
+				"Level Search Layer Only",
+				"List Search Layer Only",
+				"No Search Layers"
+			],
+			"enable-if": "enabled"
+		},
+		"showLevelListProgressionShortcutOnSearchLayerType": {
+			"name": "Show Shortcut For Level List Progression On...",
+			"description": "Choose the type of search layer you want to show the shortcut button for showing level lists sorted by progression.",
 			"type": "string",
 			"default": "Both Search Layers",
 			"one-of": [

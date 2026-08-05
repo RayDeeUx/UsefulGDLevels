@@ -976,7 +976,6 @@ namespace Utils {
 
 	void sortListIDsByLevelsBeforeCompletion() {
 		Manager* manager = Manager::get();
-		if (manager->sortedTheListIDsByNumberOfLevelsBeforeDiamondCompletion) return;
 		std::sort(manager->sqwirexWantedToSortListIDsByNumberOfLevelsBeforeDiamondCompletion.begin(), manager->sqwirexWantedToSortListIDsByNumberOfLevelsBeforeDiamondCompletion.end(), [levelLists = manager->levelLists](const int& a, const int& b) {
 			const bool containsA = levelLists.contains(a);
 			const bool containsB = levelLists.contains(b);
@@ -1018,7 +1017,6 @@ namespace Utils {
 
 			return levelListA->m_levels.size() - completedLevelsInLevelListA < levelListB->m_levels.size() - completedLevelsInLevelListB;
 		});
-		manager->sortedTheListIDsByNumberOfLevelsBeforeDiamondCompletion = true;
 	}
 
 	void removeRefreshButtonAndBetterInfoStarButton(LevelBrowserLayer* lbl) {

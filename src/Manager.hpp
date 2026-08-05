@@ -214,8 +214,6 @@ public:
 	bool notBisexualAtAll = false;
 	bool flaggedForBeingNotBisexualAtAll = false;
 
-	bool sortedTheListIDsByNumberOfLevelsBeforeDiamondCompletion = false;
-
 	bool track = false;
 	bool preventRecursion = false;
 
@@ -238,6 +236,7 @@ public:
 	uint8_t maxLength = 0;
 	uint8_t maxDifficulty = 0;
 	uint8_t showShortcutOnSearchLayerType = 0;
+	uint8_t showLevelListProgressionShortcutOnSearchLayerType = 0;
 
 	std::vector<intmax_t> completedListIDs = {};
 	std::vector<intmax_t> completedLevelIDs = {};
