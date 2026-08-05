@@ -1014,7 +1014,11 @@ namespace Utils {
 			if (levelListABeEmpty) return false;
 			if (levelListBBeEmpty) return true;
 
-			return levelListA->m_levelsToClaim - completedLevelsInLevelListA < levelListB->m_levelsToClaim - completedLevelsInLevelListB;
+			const int differenceInLevelListA = levelListA->m_levelsToClaim - completedLevelsInLevelListA;
+			const int differenceInLevelListB = levelListB->m_levelsToClaim - completedLevelsInLevelListB;
+
+			if (differenceInLevelListA == differenceInLevelListB) return levelListA->m_diamonds > levelListB->m_diamonds;
+			return differenceInLevelListA < differenceInLevelListB;
 		});
 	}
 
