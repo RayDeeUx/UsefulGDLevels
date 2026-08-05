@@ -1,4 +1,8 @@
 # UsefulGDLevels Changelog
+## v1.2.1
+- Find levels you're close to claiming rewards for!
+  - <c-aaaaaa>*(Under default settings, use the pink button immediately following the cyan button this mod used to add.)*</c>
+  - See the changelog for v1.2.0 to read specific details about which tiebreakers are applied.
 ## v1.2.0
 - Filter levels by specifying a minimum level frequency and/or maximum level length.
   - <c-aaaaaa>*These filters can be used together with the "Maximum Level Difficulty" filter from the mod's initial release.*</c>
