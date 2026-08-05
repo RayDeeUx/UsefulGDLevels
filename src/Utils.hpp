@@ -75,6 +75,7 @@ namespace Utils {
 	void showUselessLevelInfo(GJGameLevel* level);
 	void showUsefulLevelInfo(GJGameLevel* level);
 
+	bool compareTheLevels(GJLevelList* lvlLstA, GJLevelList* lvlLstB);
 	void showTheLists();
 	void showTheLevelsInsideTheLists();
 

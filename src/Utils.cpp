@@ -848,6 +848,44 @@ namespace Utils {
 		Utils::showResults(level, manager, structuredBindingsCanFuckRightTheFuckOff.numberOfLists, numLists, listOfLevels, claimableDiamonds, numDiamonds, completedLists, claimableLists, didntComplete, gauntletInfo, mapPackInfo);
 	}
 
+	bool compareTheLevels(GJLevelList* lvlLstA, GJLevelList* lvlLstB) {
+		if (!lvlLstA && !lvlLstB) return false;
+		if (!lvlLstA) return false;
+		if (!lvlLstB) return true;
+
+		const int uIntMax = std::numeric_limits<int>::max();
+		GameStatsManager* gsm = GameStatsManager::get();
+
+		const int completedA = lvlLstA->completedLevels();
+		const int completedB = lvlLstB->completedLevels();
+		const int totalLevelsA = lvlLstA->totalLevels();
+		const int totalLevelsB = lvlLstB->totalLevels();
+
+		const bool claimedA = lvlLstA ? gsm->hasClaimedListReward(lvlLstA) : false;
+		const bool claimedB = lvlLstB ? gsm->hasClaimedListReward(lvlLstB) : false;
+		const int levelsLeftToClaimA = lvlLstA && !claimedA ? std::clamp<int>(lvlLstA->m_levelsToClaim - completedA, 0, lvlLstA->m_levelsToClaim) : uIntMax;
+		const int levelsLeftToClaimB = lvlLstB && !claimedB ? std::clamp<int>(lvlLstB->m_levelsToClaim - completedB, 0, lvlLstB->m_levelsToClaim) : uIntMax;
+		const bool completedButNotClaimedA = levelsLeftToClaimA == 0 && (lvlLstA ? !gsm->hasClaimedListReward(lvlLstA) : false);
+		const bool completedButNotClaimedB = levelsLeftToClaimB == 0 && (lvlLstB ? !gsm->hasClaimedListReward(lvlLstB) : false);
+		const int levelsLeftBeforeFullA = lvlLstA && claimedA ? std::clamp<int>(totalLevelsA - completedA, 0, totalLevelsA) : uIntMax;
+		const int levelsLeftBeforeFullB = lvlLstB && claimedB ? std::clamp<int>(totalLevelsB - completedB, 0, totalLevelsB) : uIntMax;
+
+		const int diamondsA = lvlLstA ? lvlLstA->m_diamonds : uIntMax;
+		const int diamondsB = lvlLstB ? lvlLstB->m_diamonds : uIntMax;
+		const int downloadsA = lvlLstA ? lvlLstA->m_downloads : uIntMax;
+		const int downloadsB = lvlLstB ? lvlLstB->m_downloads : uIntMax;
+		const int listIDA = lvlLstA ? lvlLstA->m_listID : uIntMax;
+		const int listIDB = lvlLstB ? lvlLstB->m_listID : uIntMax;
+
+		if (claimedA != claimedB) return claimedB;
+		if (completedButNotClaimedA != completedButNotClaimedB) return completedButNotClaimedA;
+		if (levelsLeftToClaimA != levelsLeftToClaimB) return levelsLeftToClaimA < levelsLeftToClaimB;
+		if (diamondsA != diamondsB) return diamondsA > diamondsB;
+		if (levelsLeftBeforeFullA != levelsLeftBeforeFullB) return levelsLeftBeforeFullA < levelsLeftBeforeFullB;
+		if (downloadsA != downloadsB) return downloadsA > downloadsB;
+		return listIDA > listIDB;
+	}
+
 	void showTheLists() {
 		Manager* manager = Manager::get();
 		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return;
@@ -859,39 +897,7 @@ namespace Utils {
 
 		if (manager->sortListIDsByNumberOfListsTheyAppearIn) {
 			std::sort(seenInTheseLists.begin(), seenInTheseLists.end(), [](geode::Ref<GJLevelList>& a, geode::Ref<GJLevelList>& b) {
-				const int uIntMax = std::numeric_limits<int>::max();
-				GameStatsManager* gsm = GameStatsManager::get();
-
-				GJLevelList* lvlLstA = a.data();
-				GJLevelList* lvlLstB = b.data();
-				const int completedA = lvlLstA->completedLevels();
-				const int completedB = lvlLstB->completedLevels();
-				const int totalLevelsA = lvlLstA->totalLevels();
-				const int totalLevelsB = lvlLstB->totalLevels();
-
-				const bool claimedA = lvlLstA ? gsm->hasClaimedListReward(lvlLstA) : false;
-				const bool claimedB = lvlLstB ? gsm->hasClaimedListReward(lvlLstB) : false;
-				const int levelsLeftToClaimA = lvlLstA && !claimedA ? std::clamp<int>(lvlLstA->m_levelsToClaim - completedA, 0, lvlLstA->m_levelsToClaim) : uIntMax;
-				const int levelsLeftToClaimB = lvlLstB && !claimedB ? std::clamp<int>(lvlLstB->m_levelsToClaim - completedB, 0, lvlLstB->m_levelsToClaim) : uIntMax;
-				const bool completedButNotClaimedA = levelsLeftToClaimA == 0 && (lvlLstA ? !gsm->hasClaimedListReward(lvlLstA) : false);
-				const bool completedButNotClaimedB = levelsLeftToClaimB == 0 && (lvlLstB ? !gsm->hasClaimedListReward(lvlLstB) : false);
-				const int levelsLeftBeforeFullA = lvlLstA && claimedA ? std::clamp<int>(totalLevelsA - completedA, 0, totalLevelsA) : uIntMax;
-				const int levelsLeftBeforeFullB = lvlLstB && claimedB ? std::clamp<int>(totalLevelsB - completedB, 0, totalLevelsB) : uIntMax;
-
-				const int diamondsA = lvlLstA ? lvlLstA->m_diamonds : uIntMax;
-				const int diamondsB = lvlLstB ? lvlLstB->m_diamonds : uIntMax;
-				const int downloadsA = lvlLstA ? lvlLstA->m_downloads : uIntMax;
-				const int downloadsB = lvlLstB ? lvlLstB->m_downloads : uIntMax;
-				const int listIDA = lvlLstA ? lvlLstA->m_listID : uIntMax;
-				const int listIDB = lvlLstB ? lvlLstB->m_listID : uIntMax;
-
-				if (claimedA != claimedB) return claimedB;
-				if (completedButNotClaimedA != completedButNotClaimedB) return completedButNotClaimedA;
-				if (levelsLeftToClaimA != levelsLeftToClaimB) return levelsLeftToClaimA < levelsLeftToClaimB;
-				if (diamondsA != diamondsB) return diamondsA > diamondsB;
-				if (levelsLeftBeforeFullA != levelsLeftBeforeFullB) return levelsLeftBeforeFullA < levelsLeftBeforeFullB;
-				if (downloadsA != downloadsB) return downloadsA > downloadsB;
-				return listIDA > listIDB;
+				return Utils::compareTheLevels(a.data(), b.data());
 			});
 		}
 
@@ -982,43 +988,7 @@ namespace Utils {
 			if (!containsA) return false;
 			if (!containsB) return true;
 
-			GJLevelList* levelListA = levelLists.at(a).data();
-			GJLevelList* levelListB = levelLists.at(b).data();
-			if (!levelListA && !levelListB) return false;
-			if (!levelListA) return false;
-			if (!levelListB) return true;
-
-			const bool levelListAIDGreaterThanLevelListBID = levelListA->m_listID > levelListB->m_listID;
-
-			GameStatsManager* gsm = GameStatsManager::get();
-			const bool claimedLevelListA = gsm->hasClaimedListReward(levelListA);
-			const bool claimedLevelListB = gsm->hasClaimedListReward(levelListB);
-			if (claimedLevelListA && claimedLevelListB) return levelListAIDGreaterThanLevelListBID;
-			if (claimedLevelListA) return false;
-			if (claimedLevelListB) return true;
-
-			const int completedLevelsInLevelListA = levelListA->completedLevels();
-			const int completedLevelsInLevelListB = levelListB->completedLevels();
-
-			const bool completedLevelListA = completedLevelsInLevelListA > levelListA->m_levelsToClaim;
-			const bool completedLevelListB = completedLevelsInLevelListB > levelListB->m_levelsToClaim;
-
-			if (completedLevelListA && completedLevelListB) return levelListAIDGreaterThanLevelListBID;
-			if (completedLevelListA) return false;
-			if (completedLevelListB) return true;
-
-
-			const bool levelListABeEmpty = levelListA->m_levels.size() < 1;
-			const bool levelListBBeEmpty = levelListB->m_levels.size() < 1;
-			if (levelListABeEmpty && levelListBBeEmpty) return levelListAIDGreaterThanLevelListBID;
-			if (levelListABeEmpty) return false;
-			if (levelListBBeEmpty) return true;
-
-			const int differenceInLevelListA = levelListA->m_levelsToClaim - completedLevelsInLevelListA;
-			const int differenceInLevelListB = levelListB->m_levelsToClaim - completedLevelsInLevelListB;
-
-			if (differenceInLevelListA == differenceInLevelListB) return levelListA->m_diamonds > levelListB->m_diamonds;
-			return differenceInLevelListA < differenceInLevelListB;
+			return Utils::compareTheLevels(levelLists.at(a).data(), levelLists.at(b).data());
 		});
 	}
 
@@ -1029,6 +999,8 @@ namespace Utils {
 			lbl->m_refreshBtn->setVisible(false);
 			lbl->m_refreshBtn->setEnabled(false);
 			lbl->m_refreshBtn->setScale(0.f);
+			lbl->m_refreshBtn->m_pListener = nullptr;
+			lbl->m_refreshBtn->m_pfnSelector = nullptr;
 		}
 
 		CCNode* starButton = lbl->getChildByIDRecursive("cvolton.betterinfo/star-button");
