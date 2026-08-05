@@ -247,7 +247,7 @@ class $modify(MyGJLevelList, GJLevelList) {
 		std::unordered_map<int, Ref<GJLevelList>>& lists = manager->levelLists;
 		if (lists.contains(ret->m_listID)) lists.erase(ret->m_listID);
 		lists[ret->m_listID] = geode::Ref<GJLevelList>(ret);
-		if (!std::ranges::find(sqwirex.begin(), sqwirex.end(), ret->m_listID)) sqwirex.push_back(ret->m_listID);
+		if (std::ranges::find(sqwirex.begin(), sqwirex.end(), ret->m_listID) == sqwirex.end()) sqwirex.push_back(ret->m_listID);
 		return ret;
 	}
 };
@@ -484,20 +484,18 @@ class $modify(MyLevelCell, LevelCell) {
 
 #include <Geode/modify/LevelSearchLayer.hpp>
 class $modify(MyLevelSearchLayer, LevelSearchLayer) {
-	bool init(int type) {
-		if (!LevelSearchLayer::init(type)) return false;
-
+	void movingMountain() {
 		const Manager* manager = Manager::get();
-		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return true;
-
-		if (manager->showShortcutOnSearchLayerType > 0) {
-			if (manager->showShortcutOnSearchLayerType > 2) return true;
-			if (manager->showShortcutOnSearchLayerType == 2 && m_type != 1) return true;
-			if (manager->showShortcutOnSearchLayerType == 1 && m_type != 0) return true;
-		}
+		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return;
 
 		CCNode* levelSearchShortcuts = this->getChildByID("other-filter-menu");
-		if (!levelSearchShortcuts) return true;
+		if (!levelSearchShortcuts) return;
+
+		if (manager->showShortcutOnSearchLayerType > 0) {
+			if (manager->showShortcutOnSearchLayerType > 2) return;
+			if (manager->showShortcutOnSearchLayerType == 2 && m_type != 1) return;
+			if (manager->showShortcutOnSearchLayerType == 1 && m_type != 0) return;
+		}
 
 		CircleButtonSprite* sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.f, CircleBaseColor::Cyan, CircleBaseSize::SmallAlt);
 		sprite->setID("useful-levels-sprite"_spr);
@@ -508,10 +506,41 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 
 		levelSearchShortcuts->addChild(btn);
 		levelSearchShortcuts->updateLayout();
+	}
+	void movingAnotherMountain() {
+		const Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return;
+
+		CCNode* levelSearchShortcuts = this->getChildByID("other-filter-menu");
+		if (!levelSearchShortcuts) return;
+
+		if (manager->showLevelListProgressionShortcutOnSearchLayerType > 0) {
+			if (manager->showLevelListProgressionShortcutOnSearchLayerType > 2) return;
+			if (manager->showLevelListProgressionShortcutOnSearchLayerType == 2 && m_type != 1) return;
+			if (manager->showLevelListProgressionShortcutOnSearchLayerType == 1 && m_type != 0) return;
+		}
+
+		CircleButtonSprite* sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.f, CircleBaseColor::Pink, CircleBaseSize::SmallAlt);
+		sprite->setID("level-lists-by-progression-sprite"_spr);
+
+		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(MyLevelSearchLayer::onLevelListsByprogression));
+		btn->setTag(20260804);
+		btn->setID("level-lists-by-progression-button"_spr);
+
+		levelSearchShortcuts->addChild(btn);
+		levelSearchShortcuts->updateLayout();
+	}
+	bool init(int type) {
+		if (!LevelSearchLayer::init(type)) return false;
+
+		const Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll || !manager->enabled || manager->yeahDontEvenBother) return true;
+
+		MyLevelSearchLayer::movingMountain();
+		MyLevelSearchLayer::movingAnotherMountain();
 
 		return true;
 	}
-
 	void onUsefulLevels(CCObject* sender) {
 		if (!sender || sender->getTag() != 20260626) return;
 
@@ -592,5 +621,41 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer) {
 		log::info("levelIDs.size() == gjso->m_total: {}", levelIDs.size() == gjso->m_total);
 
 		CCDirector::get()->pushScene(CCTransitionFade::create(.5f, scene));
+	}
+	void onLevelListsByprogression(CCObject* sender) {
+		if (!sender || sender->getTag() != 20260804) return;
+
+		const Manager* manager = Manager::get();
+		if (manager->notBisexualAtAll || !manager->enabled) return;
+
+		if (manager->yeahDontEvenBother) {
+			FLAlertLayer* alert = FLAlertLayer::create("Yeah, about that...", "There's no data available to use right now. Try again later.", "I Understand");
+			Utils::makeUndraggable(alert);
+			alert->show();
+			return;
+		}
+
+		Utils::sortListIDsByLevelsBeforeCompletion();
+
+		GJSearchObject* gjsoTemp = GJSearchObject::create(static_cast<SearchType>(121265));
+		gjsoTemp->m_searchMode = 1;
+
+		CCArray* lists = CCArray::create();
+		for (const int listID : manager->sqwirexWantedToSortListIDsByNumberOfLevelsBeforeDiamondCompletion) {
+			if (!manager->levelLists.contains(listID) || !manager->levelLists.at(listID).data()) continue;
+			lists->addObject(manager->levelLists.at(listID).data());
+		}
+		GameLevelManager::sharedState()->storeSearchResult(lists, fmt::format("{}:{}:{}", lists->count(), 0, lists->count()), gjsoTemp->getKey());
+
+		CCScene* lblScene = LevelBrowserLayer::scene(gjsoTemp);
+
+		lblScene->addCleanupCallback([]() {
+			Manager::get()->preventRecursion = false;
+		});
+
+		CCTransitionFade* transitionFade = CCTransitionFade::create(.5f, lblScene);
+		Utils::removeRefreshButtonAndBetterInfoStarButton(lblScene->getChildByType<LevelBrowserLayer>(0));
+
+		CCDirector::sharedDirector()->pushScene(transitionFade);
 	}
 };

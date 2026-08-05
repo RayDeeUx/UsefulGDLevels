@@ -225,7 +225,6 @@ namespace Utils {
 		manager->date = -1;
 		manager->mapPackCutoffIndex = 0;
 		manager->yeahDontEvenBother = false;
-		manager->sortedTheListIDsByNumberOfLevelsBeforeDiamondCompletion = false;
 		if (!manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.empty()) manager->colonWantedToSortLevelIDsByNumberOfListsTheyAppearIn.clear();
 		if (!manager->levelIDsThatAppearOnce.empty()) manager->levelIDsThatAppearOnce.clear();
 		if (!manager->levelIDsThatAppearTwice.empty()) manager->levelIDsThatAppearTwice.clear();
@@ -1015,7 +1014,7 @@ namespace Utils {
 			if (levelListABeEmpty) return false;
 			if (levelListBBeEmpty) return true;
 
-			return levelListA->m_levels.size() - completedLevelsInLevelListA < levelListB->m_levels.size() - completedLevelsInLevelListB;
+			return levelListA->m_levelsToClaim - completedLevelsInLevelListA < levelListB->m_levelsToClaim - completedLevelsInLevelListB;
 		});
 	}
 
