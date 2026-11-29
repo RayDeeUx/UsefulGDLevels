@@ -1,14 +1,14 @@
 {
-	"geode": "5.8.1",
+	"geode": "6.0.0",
 	"gd": {
-		"win": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081",
-		"android": "2.2081"
+		"win": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091",
+		"android": "2.2091"
 	},
 	"id": "raydeeux.usefulgdlevels",
 	"name": "UsefulGDLevels",
-	"version": "v1.2.1",
+	"version": "v1.2.2",
 	"developer": "RayDeeUx",
 	"description": "Colon's Useful GD Levels site, but integrated into GD.",
 	"repository": "https://codeberg.org/RayDeeUx/UsefulGDLevels",

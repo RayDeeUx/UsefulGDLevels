@@ -1,4 +1,6 @@
 # UsefulGDLevels Changelog
+## v1.2.2
+- 2.2091 as a game update was a net negative.
 ## v1.2.1
 - Find levels you're close to claiming rewards for!
   - <c-aaaaaa>*(Under default settings, use the pink button immediately following the cyan button this mod used to add.)*</c>
